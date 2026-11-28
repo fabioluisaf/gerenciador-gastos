@@ -23,6 +23,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.jpa.repository.query.QueryUtils;
 
+import com.fabioluisaf.gerenciadorgastos.contas.ContaFixaTenantResolver;
 import com.fabioluisaf.gerenciadorgastos.gastos.dto.response.listagem.PeriodoComGastosResponse;
 import com.fabioluisaf.gerenciadorgastos.gastos.dto.response.totalizacao.TotalCategoriaResponse;
 import com.fabioluisaf.gerenciadorgastos.gastos.dto.response.totalizacao.TotalGastosResponse;
@@ -61,7 +62,8 @@ class GastoRepositoryQueryTest {
 				.addAnnotatedClass(Ted.class)
 				.setProperty("hibernate.connection.driver_class", "org.h2.Driver")
 				.setProperty("hibernate.connection.url", "jdbc:h2:mem:gastos_intervalo;DB_CLOSE_DELAY=-1")
-				.setProperty("hibernate.hbm2ddl.auto", "create-drop");
+				.setProperty("hibernate.hbm2ddl.auto", "create-drop")
+				.setCurrentTenantIdentifierResolver(new ContaFixaTenantResolver());
 		final var inicio = LocalDate.of(2026, 11, 1);
 		final var fim = LocalDate.of(2026, 11, 30);
 		try (final var factory = configuration.buildSessionFactory();
@@ -251,7 +253,8 @@ class GastoRepositoryQueryTest {
 				.addAnnotatedClass(Ted.class)
 				.setProperty("hibernate.connection.driver_class", "org.h2.Driver")
 				.setProperty("hibernate.connection.url", "jdbc:h2:mem:gastos_parcelados;DB_CLOSE_DELAY=-1")
-				.setProperty("hibernate.hbm2ddl.auto", "create-drop");
+				.setProperty("hibernate.hbm2ddl.auto", "create-drop")
+				.setCurrentTenantIdentifierResolver(new ContaFixaTenantResolver());
 		final var dataCompra = LocalDate.of(2026, 11, 9);
 		try (final var factory = configuration.buildSessionFactory();
 				final var session = factory.openSession()) {
@@ -328,7 +331,8 @@ class GastoRepositoryQueryTest {
 				.addAnnotatedClass(Ted.class)
 				.setProperty("hibernate.connection.driver_class", "org.h2.Driver")
 				.setProperty("hibernate.connection.url", "jdbc:h2:mem:gastos_nome;DB_CLOSE_DELAY=-1")
-				.setProperty("hibernate.hbm2ddl.auto", "create-drop");
+				.setProperty("hibernate.hbm2ddl.auto", "create-drop")
+				.setCurrentTenantIdentifierResolver(new ContaFixaTenantResolver());
 		final var inicio = LocalDate.of(2026, 11, 1);
 		final var fim = LocalDate.of(2026, 11, 30);
 		try (final var factory = configuration.buildSessionFactory();
@@ -448,7 +452,8 @@ class GastoRepositoryQueryTest {
 				.addAnnotatedClass(Doc.class)
 				.addAnnotatedClass(Ted.class)
 				.setProperty("hibernate.dialect", "org.hibernate.dialect.PostgreSQLDialect")
-				.setProperty("hibernate.boot.allow_jdbc_metadata_access", "false");
+				.setProperty("hibernate.boot.allow_jdbc_metadata_access", "false")
+				.setCurrentTenantIdentifierResolver(new ContaFixaTenantResolver());
 
 		try (final var factory = configuration.buildSessionFactory();
 				final var session = factory.openSession()) {

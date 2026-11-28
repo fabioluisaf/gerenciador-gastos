@@ -2,12 +2,15 @@ package com.fabioluisaf.gerenciadorgastos.gastos.model.pagamento;
 
 import java.util.UUID;
 
+import org.hibernate.annotations.TenantId;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
@@ -24,6 +27,11 @@ public class InstituicaoFinanceira {
 	@Id
 	@GeneratedValue(strategy = GenerationType.UUID)
 	private UUID id;
+
+	@TenantId
+	@Column(name = "dono_id", nullable = false, updatable = false)
+	@Setter(AccessLevel.NONE)
+	private UUID donoId;
 
 	@Column(nullable = false)
 	private String nome;

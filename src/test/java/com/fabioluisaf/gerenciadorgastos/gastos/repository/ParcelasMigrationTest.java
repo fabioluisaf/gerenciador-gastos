@@ -75,7 +75,7 @@ class ParcelasMigrationTest {
                 FROM gastos WHERE compra_parcelada_id = ?
                 """, compraId);
 
-        migration(null).migrate();
+        migration("13").migrate();
 
         assertEquals("{2026-11-09,2026-11-09,2026-11-09}", datas(connection, compraId));
         assertEquals(faturas, consultar(connection, """
@@ -89,7 +89,7 @@ class ParcelasMigrationTest {
 
     @Test
     void validaEstadoFinalDaTransacaoEBloqueiaInsercaoOuAtualizacaoDivergente() throws SQLException {
-        migration(null).migrate();
+        migration("13").migrate();
         connection.setAutoCommit(false);
         executar(connection, "UPDATE gastos SET data = ? WHERE compra_parcelada_id = ? AND numero_parcela = 1",
                 dataCompra.plusDays(1), compraId);
@@ -121,7 +121,7 @@ class ParcelasMigrationTest {
 
     @Test
     void serializaValidacaoDeParcelasInseridasSimultaneamente() throws Exception {
-        migration(null).migrate();
+        migration("13").migrate();
         final var novaCompra = UUID.randomUUID();
         executar(connection, "INSERT INTO compras_parceladas (id, valor_total) VALUES (?, 20)", novaCompra);
         try (final var primeira = conectar(); final var segunda = conectar();

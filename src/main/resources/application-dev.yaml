@@ -17,3 +17,11 @@ logging:
     org:
       hibernate:
         SQL: DEBUG
+
+api:
+  identidade:
+    provedor: ${PROVEDOR_IDENTIDADE:fixo}
+    dono-dados-legados: ${DONO_DADOS_LEGADOS:dev@local}
+    fixo:
+      sujeito: ${USUARIO_DEV:dev@local}
+      nome: ${USUARIO_DEV_NOME:Usuário de desenvolvimento}

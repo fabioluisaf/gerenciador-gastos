@@ -10,6 +10,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
+import com.fabioluisaf.gerenciadorgastos.contas.exception.CompartilhamentoInvalidoException;
 import com.fabioluisaf.gerenciadorgastos.gastos.exception.GastoRealizadoSemDataException;
 import com.fabioluisaf.gerenciadorgastos.gastos.exception.FaturaExistenteException;
 import com.fabioluisaf.gerenciadorgastos.gastos.exception.IconeInvalidoException;
@@ -69,7 +70,8 @@ public class NegocioExceptionHandler {
 	}
 
 	@ExceptionHandler({
-		PagamentoInvalidoException.class, ValoresParcelasInvalidosException.class, IconeInvalidoException.class
+		PagamentoInvalidoException.class, ValoresParcelasInvalidosException.class, IconeInvalidoException.class,
+		CompartilhamentoInvalidoException.class
 	})
 	public ResponseEntity<ApiResponse<ErroResponse>> tratarRegraInvalida(
 			RuntimeException excecao, HttpServletRequest request

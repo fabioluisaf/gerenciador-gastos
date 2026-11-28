@@ -1,0 +1,64 @@
+package com.fabioluisaf.gerenciadorgastos.contas.service;
+
+import java.util.Objects;
+import java.util.Optional;
+
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.support.TransactionTemplate;
+
+import com.fabioluisaf.gerenciadorgastos.contas.identidade.IdentidadeExterna;
+import com.fabioluisaf.gerenciadorgastos.contas.identidade.IdentidadeProperties;
+import com.fabioluisaf.gerenciadorgastos.contas.model.Usuario;
+import com.fabioluisaf.gerenciadorgastos.contas.repository.UsuarioRepository;
+
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
+@Service
+@RequiredArgsConstructor
+public class UsuarioService {
+
+	private final UsuarioRepository repository;
+	private final IdentidadeProperties properties;
+	private final TransactionTemplate transacao;
+
+	public Usuario identificar(IdentidadeExterna identidade) {
+		try {
+			return Objects.requireNonNull(transacao.execute(_ -> buscarOuCriar(identidade)));
+		} catch (DataIntegrityViolationException _) {
+			return repository.findByProvedorAndSujeito(identidade.provedor(), identidade.sujeito()).orElseThrow();
+		}
+	}
+
+	private Usuario buscarOuCriar(IdentidadeExterna identidade) {
+		return repository.findByProvedorAndSujeito(identidade.provedor(), identidade.sujeito())
+				.map(usuario -> atualizarNome(usuario, identidade.nome()))
+				.or(() -> reivindicarDadosLegados(identidade))
+				.orElseGet(() -> repository.saveAndFlush(
+						new Usuario(identidade.provedor(), identidade.sujeito(), identidade.nome())));
+	}
+
+	private Usuario atualizarNome(Usuario usuario, String nome) {
+		if (!usuario.getNome().equals(nome)) {
+			usuario.setNome(nome);
+		}
+
+		return usuario;
+	}
+
+	private Optional<Usuario> reivindicarDadosLegados(IdentidadeExterna identidade) {
+		if (!identidade.sujeito().equals(properties.donoDadosLegados())) {
+			return Optional.empty();
+		}
+
+		return repository.findFirstByProvedor(Usuario.PROVEDOR_LEGADO).map(legado -> {
+			legado.vincular(identidade.provedor(), identidade.sujeito());
+			legado.setNome(identidade.nome());
+			log.info("Dados anteriores à separação por usuário vinculados ao usuário {}", legado.getId());
+
+			return repository.saveAndFlush(legado);
+		});
+	}
+}

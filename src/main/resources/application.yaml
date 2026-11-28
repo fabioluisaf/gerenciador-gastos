@@ -32,3 +32,10 @@ springdoc:
 
 api:
   versao: ${VERSAO_APP:}
+  identidade:
+    # Quem diz quem é o usuário: "tailscale" (cabeçalhos do tailscale serve) ou "fixo" (só para desenvolvimento)
+    provedor: ${PROVEDOR_IDENTIDADE:tailscale}
+    # Logins aceitos, separados por vírgula. Vazio aceita qualquer usuário que o provedor identificar.
+    permitidos: ${USUARIOS_PERMITIDOS:}
+    # Login que fica com os dados criados antes da separação por usuário
+    dono-dados-legados: ${DONO_DADOS_LEGADOS:}

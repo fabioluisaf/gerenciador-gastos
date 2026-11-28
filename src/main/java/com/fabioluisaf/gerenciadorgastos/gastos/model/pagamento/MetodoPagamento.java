@@ -2,6 +2,8 @@ package com.fabioluisaf.gerenciadorgastos.gastos.model.pagamento;
 
 import java.util.UUID;
 
+import org.hibernate.annotations.TenantId;
+
 import com.fabioluisaf.gerenciadorgastos.gastos.exception.PagamentoInvalidoException;
 import com.fabioluisaf.gerenciadorgastos.gastos.model.pagamento.metodos.Boleto;
 import com.fabioluisaf.gerenciadorgastos.gastos.model.pagamento.metodos.Credito;
@@ -41,6 +43,11 @@ public abstract class MetodoPagamento {
 	@GeneratedValue(strategy = GenerationType.UUID)
 	@Setter
 	private UUID id;
+
+	@TenantId
+	@Column(name = "dono_id", nullable = false, updatable = false)
+	@Setter(AccessLevel.NONE)
+	private UUID donoId;
 
 	@Column(nullable = false, insertable = false, updatable = false)
 	@Enumerated(EnumType.STRING)

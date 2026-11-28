@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.UUID;
 
 import org.hibernate.annotations.Formula;
+import org.hibernate.annotations.TenantId;
 
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
@@ -30,6 +31,11 @@ public class CompraParcelada {
 	@Id
 	@GeneratedValue(strategy = GenerationType.UUID)
 	private UUID id;
+
+	@TenantId
+	@Column(name = "dono_id", nullable = false, updatable = false)
+	@Setter(AccessLevel.NONE)
+	private UUID donoId;
 
 	@Column(name = "valor_total", nullable = false, precision = 19, scale = 2)
 	private BigDecimal valorTotal;

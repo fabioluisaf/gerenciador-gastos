@@ -7,11 +7,13 @@ import java.io.Writer;
 import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
 import java.sql.Connection;
+import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.Base64;
 import java.util.List;
 import java.util.Locale;
+import java.util.UUID;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
 
@@ -19,18 +21,26 @@ import javax.sql.DataSource;
 
 import org.springframework.stereotype.Service;
 
+import com.fabioluisaf.gerenciadorgastos.contas.acesso.ContextoConta;
+
 import lombok.RequiredArgsConstructor;
 
 @Service
 @RequiredArgsConstructor
 public class BackupService {
 
-	private static final String TABELA_FLYWAY = "flyway_schema_history";
 	private static final String FIM_LINHA = "\r\n";
+	private static final String COLUNA_DONO = "dono_id";
+	private static final String TABELA_ITENS_GRUPOS = "itens_grupos_planejados";
+	private static final String FILTRO_DONO = COLUNA_DONO + " = ?";
+	private static final String FILTRO_ITENS_GRUPOS =
+			"grupo_planejado_id IN (SELECT id FROM grupos_planejados WHERE dono_id = ?)";
 
 	private final DataSource dataSource;
+	private final ContextoConta contexto;
 
 	public byte[] gerar() {
+		final var donoId = contexto.exigir().contaId();
 		final var saida = new ByteArrayOutputStream();
 		try (final var conexao = dataSource.getConnection();
 				final var zip = new ZipOutputStream(saida, StandardCharsets.UTF_8)) {
@@ -39,9 +49,13 @@ public class BackupService {
 			conexao.setTransactionIsolation(Connection.TRANSACTION_REPEATABLE_READ);
 			try {
 				for (final var tabela : tabelas(conexao)) {
+					final var filtro = filtro(conexao, tabela);
+					if (filtro == null) {
+						continue;
+					}
 					zip.putNextEntry(new ZipEntry(tabela.toLowerCase(Locale.ROOT) + ".csv"));
 					final var escritor = new OutputStreamWriter(zip, StandardCharsets.UTF_8);
-					escreverCsv(conexao, tabela, escritor);
+					escreverCsv(conexao, tabela, filtro, donoId, escritor);
 					escritor.flush();
 					zip.closeEntry();
 				}
@@ -59,22 +73,40 @@ public class BackupService {
 		try (final var resultado = conexao.getMetaData()
 				.getTables(conexao.getCatalog(), conexao.getSchema(), "%", new String[] { "TABLE" })) {
 			while (resultado.next()) {
-				final var nome = resultado.getString("TABLE_NAME");
-				if (!TABELA_FLYWAY.equalsIgnoreCase(nome)) {
-					tabelas.add(nome);
-				}
+				tabelas.add(resultado.getString("TABLE_NAME"));
 			}
 		}
 		tabelas.sort(String.CASE_INSENSITIVE_ORDER);
 		return tabelas;
 	}
 
-	private static void escreverCsv(Connection conexao, String tabela, Writer escritor)
+	private static String filtro(Connection conexao, String tabela) throws SQLException {
+		if (TABELA_ITENS_GRUPOS.equalsIgnoreCase(tabela)) {
+			return FILTRO_ITENS_GRUPOS;
+		}
+		try (final var colunas = conexao.getMetaData()
+				.getColumns(conexao.getCatalog(), conexao.getSchema(), tabela, "%")) {
+			while (colunas.next()) {
+				if (COLUNA_DONO.equalsIgnoreCase(colunas.getString("COLUMN_NAME"))) {
+					return FILTRO_DONO;
+				}
+			}
+		}
+		return null;
+	}
+
+	private static void escreverCsv(Connection conexao, String tabela, String filtro, UUID donoId, Writer escritor)
 			throws SQLException, IOException {
 		final var aspas = conexao.getMetaData().getIdentifierQuoteString().trim();
 		final var identificador = aspas + tabela.replace(aspas, aspas + aspas) + aspas;
-		try (final var comando = conexao.createStatement();
-				final var resultado = comando.executeQuery("SELECT * FROM " + identificador)) {
+		try (final var comando = conexao.prepareStatement("SELECT * FROM " + identificador + " WHERE " + filtro)) {
+			comando.setObject(1, donoId);
+			escreverResultado(comando.executeQuery(), escritor);
+		}
+	}
+
+	private static void escreverResultado(ResultSet consulta, Writer escritor) throws SQLException, IOException {
+		try (final var resultado = consulta) {
 			final var metadados = resultado.getMetaData();
 			final var colunas = metadados.getColumnCount();
 			final var cabecalho = new ArrayList<String>(colunas);

@@ -9,6 +9,7 @@ import java.util.Objects;
 import org.hibernate.cfg.Configuration;
 import org.junit.jupiter.api.Test;
 
+import com.fabioluisaf.gerenciadorgastos.contas.ContaFixaTenantResolver;
 import com.fabioluisaf.gerenciadorgastos.gastos.model.GrupoPlanejado;
 import com.fabioluisaf.gerenciadorgastos.gastos.model.ItemGrupoPlanejado;
 
@@ -24,7 +25,8 @@ class GrupoPlanejadoPersistenciaTest {
 				.addAnnotatedClass(GrupoPlanejado.class)
 				.setProperty("hibernate.connection.driver_class", "org.h2.Driver")
 				.setProperty("hibernate.connection.url", "jdbc:h2:mem:grupos_planejados;DB_CLOSE_DELAY=-1")
-				.setProperty("hibernate.hbm2ddl.auto", "create-drop");
+				.setProperty("hibernate.hbm2ddl.auto", "create-drop")
+				.setCurrentTenantIdentifierResolver(new ContaFixaTenantResolver());
 		try (final var factory = configuration.buildSessionFactory()) {
 			final var grupo = new GrupoPlanejado();
 			grupo.setNome("Contas fixas");
