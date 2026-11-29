@@ -1,5 +1,14 @@
 # Changelog
 
+## 2.3.0
+- **Quebra de contrato:** toda requisição precisa de um usuário identificado; sem ele a API responde 401 (`NAO_AUTENTICADO`). Em produção a identidade vem do cabeçalho `Tailscale-User-Login`, enviado pelo `tailscale serve`, então o acesso direto por `localhost:8082` deixa de funcionar. No perfil `dev` o usuário é fixo.
+- **Antes de publicar:** criar o Secret `gastos-api-identidade` com `DONO_DADOS_LEGADOS` (login que fica com os dados que já existiam) e, opcionalmente, `USUARIOS_PERMITIDOS` (logins aceitos, separados por vírgula; fora da lista a API responde 403).
+- O provedor de identidade fica atrás da interface `ProvedorIdentidade` e é escolhido em `api.identidade.provedor` (`tailscale` ou `fixo`).
+- Cada usuário tem um UUID próprio, e gastos, compras parceladas, faturas, métodos de pagamento, instituições e grupos planejados passam a ter dono. A migração V14 cria `usuarios` e `compartilhamentos`, adiciona `dono_id` e deixa o nome da instituição único por usuário.
+- Compartilhamento de contas com permissão `LEITURA` ou `EDICAO`: `GET /compartilhamentos`, `PUT` e `DELETE /compartilhamentos/{usuarioId}` e `DELETE /compartilhamentos/recebidos/{donoId}`. `GET /me` devolve o usuário e as contas que ele acessa.
+- O cabeçalho opcional `X-Conta-Id` escolhe a conta usada na requisição; sem ele, vale a do próprio usuário. Alterar uma conta só de leitura responde 403 (`CONTA_SOMENTE_LEITURA`).
+- `GET /backup` exporta só os dados da conta em uso.
+
 ## 2.2.2
 - Pipeline e Release com as actions do Docker nas versões que rodam em Node 24 (`setup-buildx-action@v4`, `login-action@v4`, `metadata-action@v6`, `build-push-action@v7`), sem o aviso de descontinuação do Node 20. Sem mudança no sistema.
 
