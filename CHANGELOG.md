@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.3.1
+- Refatoração interna, sem mudança no contrato da API nem no banco: erros de negócio com status e código próprios (`NegocioException`), base comum das entidades (`EntidadeBase` e `EntidadeDaConta`), respostas de criação e de erro no `ApiResponsePresenter` e leitura de datas e períodos em `LeitorTemporal`.
+- Removidas as exceções `FaturaExistenteException` e `GastoRealizadoSemDataException` e o campo `recursoId` dos erros, que nunca eram usados.
+
 ## 2.3.0
 - **Quebra de contrato:** toda requisição precisa de um usuário identificado; sem ele a API responde 401 (`NAO_AUTENTICADO`). Em produção a identidade vem do cabeçalho `Tailscale-User-Login`, enviado pelo `tailscale serve`, então o acesso direto por `localhost:8082` deixa de funcionar. No perfil `dev` o usuário é fixo.
 - **Antes de publicar:** criar o Secret `gastos-api-identidade` com `DONO_DADOS_LEGADOS` (login que fica com os dados que já existiam) e, opcionalmente, `USUARIOS_PERMITIDOS` (logins aceitos, separados por vírgula; fora da lista a API responde 403).
