@@ -27,6 +27,8 @@ public record GastoResumidoResponse(
     String descricao,
 
     boolean realizado,
+
+    boolean lancadoAutomaticamente,
     
     @JsonInclude(JsonInclude.Include.NON_NULL)
     ParcelaResumidaResponse parcela,
@@ -51,6 +53,7 @@ public record GastoResumidoResponse(
 				MetodoPagamentoResumidoResponse.from(entidade.getMetodoPagamento()),
 				entidade.getDescricao(),
 				entidade.isRealizado(),
+				entidade.isLancadoAutomaticamente(),
 				parcela,
 				entidade.getFatura() == null ? null : entidade.getFatura().getDataVencimento()
 		);

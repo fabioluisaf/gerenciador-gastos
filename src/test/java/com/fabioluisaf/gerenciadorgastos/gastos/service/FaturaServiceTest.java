@@ -30,6 +30,7 @@ import com.fabioluisaf.gerenciadorgastos.gastos.model.pagamento.metodos.Credito;
 import com.fabioluisaf.gerenciadorgastos.gastos.repository.FaturaRepository;
 import com.fabioluisaf.gerenciadorgastos.gastos.repository.GastoRepository;
 import com.fabioluisaf.gerenciadorgastos.gastos.repository.MetodoPagamentoRepository;
+import com.fabioluisaf.gerenciadorgastos.recorrentes.repository.GastoRecorrenteRepository;
 
 class FaturaServiceTest {
 
@@ -153,7 +154,7 @@ class FaturaServiceTest {
 	void buscaCreditoDesembrulhandoProxyDoMetodoPagamento() {
 		final var repository = mock(MetodoPagamentoRepository.class);
 		final var service = new MetodoPagamentoService(
-				repository, mock(GastoRepository.class), mock(FaturaRepository.class),
+				repository, mock(GastoRepository.class), mock(FaturaRepository.class), mock(GastoRecorrenteRepository.class),
 				mock(InstituicaoFinanceiraService.class)
 		);
 		final var credito = new Credito(10, 17);

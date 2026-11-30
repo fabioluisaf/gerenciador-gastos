@@ -89,6 +89,15 @@ public interface GastoRepository
     """)
 	List<UsoCategoriaResponse> contarGastosPorCategoria();
 
+	@Query("select g from Gasto g left join fetch g.fatura f where " + CONDICAO_INTERVALO)
+	List<Gasto> listarNoIntervalo(LocalDate inicio, LocalDate fim);
+
+	@Query("""
+        select g from Gasto g
+        where g.realizado = true and g.compraParcelada is null and g.data between :inicio and :fim
+    """)
+	List<Gasto> listarAvulsosRealizados(LocalDate inicio, LocalDate fim);
+
 	boolean existsByMetodoPagamentoId(UUID metodoPagamentoId);
 
 	@Override

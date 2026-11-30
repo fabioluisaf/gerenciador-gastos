@@ -35,6 +35,7 @@ import com.fabioluisaf.gerenciadorgastos.gastos.repository.CompraParceladaReposi
 import com.fabioluisaf.gerenciadorgastos.gastos.repository.FaturaRepository;
 import com.fabioluisaf.gerenciadorgastos.gastos.repository.GastoRepository;
 import com.fabioluisaf.gerenciadorgastos.gastos.repository.MetodoPagamentoRepository;
+import com.fabioluisaf.gerenciadorgastos.recorrentes.repository.GastoRecorrenteRepository;
 
 import jakarta.persistence.EntityNotFoundException;
 
@@ -53,7 +54,7 @@ class CompraParceladaServiceTest {
 		repository = mock(CompraParceladaRepository.class);
 		metodoPagamentoRepository = mock(MetodoPagamentoRepository.class);
 		final var metodoPagamentoService = new MetodoPagamentoService(
-				metodoPagamentoRepository, mock(GastoRepository.class), mock(FaturaRepository.class),
+				metodoPagamentoRepository, mock(GastoRepository.class), mock(FaturaRepository.class), mock(GastoRecorrenteRepository.class),
 				mock(InstituicaoFinanceiraService.class)
 		);
 		faturaRepository = mock(FaturaRepository.class);

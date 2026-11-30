@@ -1,0 +1,94 @@
+package com.fabioluisaf.gerenciadorgastos.recorrentes.service;
+
+import java.math.BigDecimal;
+import java.time.Clock;
+import java.time.LocalDate;
+import java.time.YearMonth;
+import java.util.List;
+import java.util.function.Predicate;
+import java.util.stream.IntStream;
+
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import com.fabioluisaf.gerenciadorgastos.gastos.model.Gasto;
+import com.fabioluisaf.gerenciadorgastos.gastos.model.pagamento.TipoMetodoPagamento;
+import com.fabioluisaf.gerenciadorgastos.gastos.repository.GastoRepository;
+import com.fabioluisaf.gerenciadorgastos.gastos.service.FaturaService;
+import com.fabioluisaf.gerenciadorgastos.recorrentes.dto.PrevisaoMensalResponse;
+import com.fabioluisaf.gerenciadorgastos.recorrentes.dto.PrevisaoMensalResponse.ItemRecorrente;
+
+import lombok.RequiredArgsConstructor;
+
+@Service
+@RequiredArgsConstructor
+@Transactional(readOnly = true)
+public class PrevisaoService {
+
+	private static final int MESES_ATE_O_VENCIMENTO = 3;
+
+	private final GastoRepository gastoRepository;
+	private final RecorrenteService recorrenteService;
+	private final FaturaService faturaService;
+	private final Clock relogio;
+
+	public List<PrevisaoMensalResponse> prever(int meses) {
+		final var primeiro = YearMonth.now(relogio);
+		final var ultimo = primeiro.plusMonths(meses - 1L);
+		final var gastos = gastoRepository.listarNoIntervalo(primeiro.atDay(1), ultimo.atEndOfMonth());
+		final var vencimentos = faturaService.calcularVencimentos();
+		final var recorrentes = recorrenteService
+				.listarPendentes(primeiro.minusMonths(MESES_ATE_O_VENCIMENTO).atDay(1), ultimo.atEndOfMonth())
+				.stream()
+				.map(pendente -> new RecorrentePrevisto(pendente, YearMonth.from(
+						vencimentos.dataReferencia(pendente.recorrente().getMetodoPagamento(), pendente.data()))))
+				.toList();
+
+		return IntStream.range(0, meses)
+				.mapToObj(primeiro::plusMonths)
+				.map(periodo -> resumir(periodo, gastos, recorrentes))
+				.toList();
+	}
+
+	private static PrevisaoMensalResponse resumir(
+			YearMonth periodo, List<Gasto> gastos, List<RecorrentePrevisto> recorrentes) {
+
+		final var doMes = gastos.stream()
+				.filter(gasto -> YearMonth.from(dataReferencia(gasto)).equals(periodo))
+				.toList();
+		final Predicate<Gasto> parcela = gasto -> gasto.getCompraParcelada() != null;
+		final var parcelas = somar(doMes, parcela);
+		final var realizado = somar(doMes, parcela.negate().and(Gasto::isRealizado));
+		final var planejado = somar(doMes, parcela.negate().and(gasto -> !gasto.isRealizado()));
+		final var itens = recorrentes.stream()
+				.filter(previsto -> previsto.periodo().equals(periodo))
+				.map(RecorrentePrevisto::item)
+				.toList();
+		final var recorrente = itens.stream().map(ItemRecorrente::valor).reduce(BigDecimal.ZERO, BigDecimal::add);
+
+		return new PrevisaoMensalResponse(
+				periodo.toString(), realizado, parcelas, planejado, recorrente,
+				realizado.add(parcelas).add(planejado).add(recorrente),
+				itens.stream().anyMatch(ItemRecorrente::valorEstimado), itens);
+	}
+
+	private static BigDecimal somar(List<Gasto> gastos, Predicate<Gasto> filtro) {
+		return gastos.stream().filter(filtro).map(Gasto::getValor).reduce(BigDecimal.ZERO, BigDecimal::add);
+	}
+
+	private static LocalDate dataReferencia(Gasto gasto) {
+		return gasto.getTipoMetodoPagamento() == TipoMetodoPagamento.CREDITO
+				? gasto.getFatura().getDataVencimento()
+				: gasto.getData();
+	}
+
+	private record RecorrentePrevisto(OcorrenciaPendente pendente, YearMonth periodo) {
+
+		ItemRecorrente item() {
+			final var recorrente = pendente.recorrente();
+
+			return new ItemRecorrente(recorrente.getNome(), pendente.data(), recorrente.getValor(),
+					recorrente.isValorEstimado(), recorrente.getFrequencia());
+		}
+	}
+}

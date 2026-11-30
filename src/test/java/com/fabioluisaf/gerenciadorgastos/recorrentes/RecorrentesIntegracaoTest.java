@@ -1,0 +1,356 @@
+package com.fabioluisaf.gerenciadorgastos.recorrentes;
+
+import static org.hamcrest.Matchers.contains;
+import static org.hamcrest.Matchers.hasSize;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+import java.util.UUID;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.context.TestConfiguration;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Primary;
+import org.springframework.http.MediaType;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.ResultActions;
+import org.springframework.test.web.servlet.request.AbstractMockHttpServletRequestBuilder;
+
+import com.fabioluisaf.gerenciadorgastos.contas.identidade.TailscaleProvedorIdentidade;
+import com.fabioluisaf.gerenciadorgastos.recorrentes.service.LancamentoAutomaticoAgendado;
+
+import tools.jackson.databind.ObjectMapper;
+
+@SpringBootTest(properties = {
+		"spring.datasource.url=jdbc:h2:mem:recorrentes;DB_CLOSE_DELAY=-1",
+		"spring.datasource.username=sa",
+		"spring.datasource.password=",
+		"spring.flyway.enabled=false",
+		"spring.jpa.hibernate.ddl-auto=create-drop",
+		"api.identidade.provedor=tailscale",
+		"api.recorrentes.lancamento-automatico=false"
+})
+@AutoConfigureMockMvc
+class RecorrentesIntegracaoTest {
+
+	@TestConfiguration
+	static class Configuracao {
+
+		@Bean
+		@Primary
+		RelogioAjustavel relogioAjustavel() {
+			return new RelogioAjustavel();
+		}
+	}
+
+	@Autowired
+	private MockMvc mvc;
+
+	@Autowired
+	private ObjectMapper mapper;
+
+	@Autowired
+	private RelogioAjustavel relogio;
+
+	@Autowired
+	private LancamentoAutomaticoAgendado agendado;
+
+	private String login;
+	private String pix;
+	private String credito;
+
+	@BeforeEach
+	void configurar() throws Exception {
+		relogio.irPara("2026-11-30");
+		login = UUID.randomUUID() + "@exemplo.com";
+		final var instituicao = id(mvc.perform(como(multipart("/instituicoes-financeiras")).param("nome", "Banco")));
+		pix = criarMetodo("""
+				{"tipo":"PIX","instituicaoFinanceiraId":"%s","nome":"Pix"}""".formatted(instituicao));
+		credito = criarMetodo("""
+				{"tipo":"CREDITO","instituicaoFinanceiraId":"%s","nome":"Cartão","diaFechamento":14,"diaVencimento":20}
+				""".formatted(instituicao));
+	}
+
+	@Test
+	void lancaOFixoNaDataCertaUmaUnicaVezMesmoDepoisDeFicarDesligado() throws Exception {
+		final var id = criar("Internet", "99.90", false, "MENSAL", "05/01/2026", true, pix);
+		agendado.lancar();
+		gastos().andExpect(jsonPath("$.dados", hasSize(0)));
+		recorrente(id)
+				.andExpect(jsonPath("$.dados.proximaData").value("05/12/2026"))
+				.andExpect(jsonPath("$.dados.pendentes").value(0));
+
+		relogio.irPara("2027-02-10");
+		agendado.lancar();
+		agendado.lancar();
+
+		gastos().andExpect(jsonPath("$.dados[*].data", contains("05/02/2027", "05/01/2027", "05/12/2026")))
+				.andExpect(jsonPath("$.dados[0].lancadoAutomaticamente").value(true))
+				.andExpect(jsonPath("$.dados[0].realizado").value(true));
+		recorrente(id).andExpect(jsonPath("$.dados.proximaData").value("05/03/2027"));
+	}
+
+	@Test
+	void naoMisturaAsContasAoLancar() throws Exception {
+		criar("Internet", "99.90", false, "MENSAL", "05/12/2026", true, pix);
+		final var ana = login;
+		configurar();
+		criar("Academia", "120", false, "MENSAL", "06/12/2026", true, pix);
+
+		relogio.irPara("2026-12-07");
+		agendado.lancar();
+
+		gastos().andExpect(jsonPath("$.dados[*].nome", contains("Academia")));
+		login = ana;
+		gastos().andExpect(jsonPath("$.dados[*].nome", contains("Internet")));
+	}
+
+	@Test
+	void apagarOLancamentoContaComoPuladoEPodeSerDesfeito() throws Exception {
+		final var id = criar("Internet", "99.90", false, "MENSAL", "30/11/2026", true, pix);
+		final var gasto = texto(gastos(), "/dados/0/id");
+
+		mvc.perform(como(delete("/gastos/" + gasto))).andExpect(status().isNoContent());
+		agendado.lancar();
+
+		gastos().andExpect(jsonPath("$.dados", hasSize(0)));
+		mvc.perform(como(get("/recorrentes/" + id + "/ocorrencias")))
+				.andExpect(jsonPath("$.dados", hasSize(1)))
+				.andExpect(jsonPath("$.dados[0].data").value("30/11/2026"))
+				.andExpect(jsonPath("$.dados[0].gastoId").isEmpty());
+
+		mvc.perform(como(delete("/recorrentes/" + id + "/ocorrencias/2026-11-30/pulo")))
+				.andExpect(status().isNoContent());
+		agendado.lancar();
+		gastos().andExpect(jsonPath("$.dados", hasSize(1)));
+	}
+
+	@Test
+	void estimadoFicaPendenteAteConfirmarOValorOuPular() throws Exception {
+		final var id = criar("Luz", "180", true, "MENSAL", "10/12/2026", true, credito);
+		recorrente(id).andExpect(jsonPath("$.dados.lancamentoAutomatico").value(false));
+
+		relogio.irPara("2027-01-11");
+		agendado.lancar();
+		gastos().andExpect(jsonPath("$.dados", hasSize(0)));
+		recorrente(id).andExpect(jsonPath("$.dados.pendentes").value(2));
+		pendentes("2026-12-01", "2027-02-28")
+				.andExpect(jsonPath("$.dados[*].data", contains("10/12/2026", "10/01/2027", "10/02/2027")));
+
+		lancar(id, "2026-12-10", "175.40", "10/12/2026")
+				.andExpect(status().isCreated())
+				.andExpect(jsonPath("$.dados.valor").value(175.40))
+				.andExpect(jsonPath("$.dados.lancadoAutomaticamente").value(false))
+				.andExpect(jsonPath("$.dados.dataVencimentoFatura").value("20/12/2026"));
+		lancar(id, "2026-12-10", "175.40", "10/12/2026").andExpect(status().isConflict());
+		lancar(id, "2026-12-11", "175.40", "11/12/2026").andExpect(status().isBadRequest());
+		mvc.perform(como(put("/recorrentes/" + id + "/ocorrencias/2027-01-10/pulo")))
+				.andExpect(status().isNoContent());
+
+		recorrente(id)
+				.andExpect(jsonPath("$.dados.pendentes").value(0))
+				.andExpect(jsonPath("$.dados.proximaData").value("10/02/2027"));
+		mvc.perform(como(delete("/recorrentes/" + id + "/ocorrencias/2026-12-10/pulo")))
+				.andExpect(status().isConflict());
+	}
+
+	@Test
+	void avisaQuandoOValorSobe() throws Exception {
+		final var id = criar("Streaming", "40", true, "MENSAL", "30/11/2026", false, pix);
+		lancar(id, "2026-11-30", "39.90", "30/11/2026").andExpect(status().isCreated());
+		recorrente(id).andExpect(jsonPath("$.dados.aumento").isEmpty());
+
+		lancar(id, "2026-12-30", "44.90", "30/12/2026").andExpect(status().isCreated());
+
+		recorrente(id)
+				.andExpect(jsonPath("$.dados.aumento.valorAnterior").value(39.90))
+				.andExpect(jsonPath("$.dados.aumento.valorAtual").value(44.90))
+				.andExpect(jsonPath("$.dados.aumento.data").value("30/12/2026"));
+	}
+
+	@Test
+	void vinculaUmGastoExistenteSemDuplicar() throws Exception {
+		final var id = criar("Academia", "120", false, "MENSAL", "05/12/2026", false, pix);
+		final var gasto = criarGasto("Academia", "01/12/2026", true);
+		final var planejado = criarGasto("Academia", "02/12/2026", false);
+
+		vincular(id, "2026-12-05", planejado).andExpect(status().isBadRequest());
+		vincular(id, "2026-12-05", gasto).andExpect(status().isNoContent());
+		vincular(id, "2027-01-05", gasto).andExpect(status().isConflict());
+		vincular(id, "2025-06-05", criarGasto("Academia", "05/06/2025", true)).andExpect(status().isNoContent());
+
+		relogio.irPara("2026-12-06");
+		recorrente(id)
+				.andExpect(jsonPath("$.dados.pendentes").value(0))
+				.andExpect(jsonPath("$.dados.proximaData").value("05/01/2027"));
+	}
+
+	@Test
+	void mudarAAgendaNaoLancaDeNovoEExcluirMantemOsGastos() throws Exception {
+		final var id = criar("Internet", "99.90", false, "MENSAL", "30/11/2026", true, pix);
+
+		atualizar(id, "109.90", "29/11/2026").andExpect(status().isBadRequest())
+				.andExpect(jsonPath("$.dados.mensagem").value("PROXIMA_DATA_NO_PASSADO"));
+		atualizar(id, "109.90", "05/01/2027").andExpect(status().isOk())
+				.andExpect(jsonPath("$.dados.proximaData").value("05/01/2027"));
+		relogio.irPara("2027-01-05");
+		agendado.lancar();
+		gastos().andExpect(jsonPath("$.dados[*].valor", contains(109.90, 99.90)));
+
+		mvc.perform(como(delete("/metodos-pagamento/" + pix))).andExpect(status().isConflict());
+		mvc.perform(como(delete("/recorrentes/" + id))).andExpect(status().isNoContent());
+		gastos().andExpect(jsonPath("$.dados", hasSize(2)));
+	}
+
+	@Test
+	void ligarOAutomaticoNaoLancaAsPendenciasAntigas() throws Exception {
+		final var id = criar("Academia", "120", false, "MENSAL", "05/12/2026", false, pix);
+		relogio.irPara("2027-01-10");
+		atualizar(id, "120", "05/12/2026").andExpect(status().isOk());
+
+		gastos().andExpect(jsonPath("$.dados", hasSize(0)));
+		recorrente(id)
+				.andExpect(jsonPath("$.dados.lancamentoAutomatico").value(true))
+				.andExpect(jsonPath("$.dados.pendentes").value(2));
+	}
+
+	@Test
+	void previsaoSomaSemRepetirEColocaOCreditoNoVencimento() throws Exception {
+		criar("Internet", "100", false, "MENSAL", "30/11/2026", true, pix);
+		criar("Streaming", "40", true, "MENSAL", "15/12/2026", false, credito);
+		criar("Seguro", "1200", false, "ANUAL", "10/01/2027", false, pix);
+		criarGasto("Presente", "20/12/2026", false);
+		mvc.perform(como(post("/compras-parceladas")).contentType(MediaType.APPLICATION_JSON).content("""
+				{"nome":"Geladeira","categoria":"Casa","metodoPagamentoId":"%s","data":"20/11/2026","realizado":true,
+				 "valorTotal":300,"quantidadeParcelas":3}""".formatted(credito))).andExpect(status().isCreated());
+
+		mvc.perform(como(get("/previsao")).param("meses", "3"))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.dados[*].periodo", contains("2026-11", "2026-12", "2027-01")))
+				.andExpect(jsonPath("$.dados[0].realizado").value(100.0))
+				.andExpect(jsonPath("$.dados[0].recorrente").value(0))
+				.andExpect(jsonPath("$.dados[1].parcelas").value(100.0))
+				.andExpect(jsonPath("$.dados[1].planejado").value(50.0))
+				.andExpect(jsonPath("$.dados[1].recorrente").value(100.0))
+				.andExpect(jsonPath("$.dados[1].total").value(250.0))
+				.andExpect(jsonPath("$.dados[1].estimado").value(false))
+				.andExpect(jsonPath("$.dados[2].recorrente").value(1340.0))
+				.andExpect(jsonPath("$.dados[2].estimado").value(true));
+		mvc.perform(como(get("/previsao")).param("meses", "0")).andExpect(status().isBadRequest());
+	}
+
+	@Test
+	void sugerePeloHistoricoEParaDeSugerirDepoisDeCadastrar() throws Exception {
+		for (final var mes : new String[] { "06", "07", "08", "09", "10", "11" }) {
+			criarGasto("Spotify", "12/" + mes + "/2026", true);
+		}
+		mvc.perform(como(get("/recorrentes/sugestoes")))
+				.andExpect(jsonPath("$.dados", hasSize(1)))
+				.andExpect(jsonPath("$.dados[0].nome").value("Spotify"))
+				.andExpect(jsonPath("$.dados[0].proximaData").value("12/12/2026"));
+
+		criar("SPOTIFY", "50", false, "MENSAL", "12/12/2026", true, pix);
+		mvc.perform(como(get("/recorrentes/sugestoes"))).andExpect(jsonPath("$.dados", hasSize(0)));
+	}
+
+	@Test
+	void transformaUmGrupoEmRecorrentesOuNaoMudaNada() throws Exception {
+		final var grupo = id(mvc.perform(como(post("/grupos-planejados")).contentType(MediaType.APPLICATION_JSON)
+				.content("""
+						{"nome":"Contas","itens":[{"nome":"Luz","valor":120.00,"categoria":"Casa","descricao":null}]}""")));
+		final var luz = corpo("Luz", "120", true, "MENSAL", "10/12/2026", false, pix);
+
+		criarLote(luz + "," + corpo("Agua", "0", true, "MENSAL", "10/12/2026", false, pix), grupo)
+				.andExpect(status().isBadRequest());
+		criarLote(luz, UUID.randomUUID().toString()).andExpect(status().isNotFound());
+		mvc.perform(como(get("/recorrentes"))).andExpect(jsonPath("$.dados", hasSize(0)));
+
+		criarLote(luz, grupo).andExpect(status().isCreated());
+		mvc.perform(como(get("/recorrentes"))).andExpect(jsonPath("$.dados[*].nome", contains("Luz")));
+		mvc.perform(como(get("/grupos-planejados"))).andExpect(jsonPath("$.dados", hasSize(0)));
+	}
+
+	private ResultActions criarLote(String itens, String grupo) throws Exception {
+		return mvc.perform(como(post("/recorrentes/lote")).contentType(MediaType.APPLICATION_JSON)
+				.content("{\"recorrentes\":[" + itens + "],\"grupoParaExcluirId\":\"" + grupo + "\"}"));
+	}
+
+	private String criar(String nome, String valor, boolean estimado, String frequencia, String inicio,
+			boolean automatico, String metodo) throws Exception {
+		return id(mvc.perform(como(post("/recorrentes")).contentType(MediaType.APPLICATION_JSON)
+				.content(corpo(nome, valor, estimado, frequencia, inicio, automatico, metodo))));
+	}
+
+	private ResultActions atualizar(String id, String valor, String inicio) throws Exception {
+		return mvc.perform(como(put("/recorrentes/" + id)).contentType(MediaType.APPLICATION_JSON)
+				.content(corpo("Internet", valor, false, "MENSAL", inicio, true, pix)));
+	}
+
+	private static String corpo(String nome, String valor, boolean estimado, String frequencia, String inicio,
+			boolean automatico, String metodo) {
+		return """
+				{"nome":"%s","valor":%s,"valorEstimado":%s,"categoria":"Casa","metodoPagamentoId":"%s",
+				 "descricao":null,"frequencia":"%s","intervalo":1,"inicio":"%s","fim":null,"lancamentoAutomatico":%s}
+				""".formatted(nome, valor, estimado, metodo, frequencia, inicio, automatico);
+	}
+
+	private String criarGasto(String nome, String data, boolean realizado) throws Exception {
+		return id(mvc.perform(como(post("/gastos")).contentType(MediaType.APPLICATION_JSON).content("""
+				{"data":"%s","nome":"%s","valor":50,"categoria":"Casa","metodoPagamentoId":"%s","realizado":%s}
+				""".formatted(data, nome, pix, realizado))));
+	}
+
+	private String criarMetodo(String corpo) throws Exception {
+		return id(mvc.perform(
+				como(post("/metodos-pagamento")).contentType(MediaType.APPLICATION_JSON).content(corpo)));
+	}
+
+	private ResultActions lancar(String id, String data, String valor, String dataDoGasto) throws Exception {
+		return mvc.perform(como(post("/recorrentes/" + id + "/ocorrencias/" + data + "/lancamento"))
+				.contentType(MediaType.APPLICATION_JSON)
+				.content("{\"valor\":" + valor + ",\"data\":\"" + dataDoGasto + "\"}"));
+	}
+
+	private ResultActions vincular(String id, String data, String gasto) throws Exception {
+		return mvc.perform(como(put("/recorrentes/" + id + "/ocorrencias/" + data + "/vinculo"))
+				.contentType(MediaType.APPLICATION_JSON).content("{\"gastoId\":\"" + gasto + "\"}"));
+	}
+
+	private ResultActions pendentes(String inicio, String fim) throws Exception {
+		return mvc.perform(como(get("/recorrentes/pendentes")).param("inicio", inicio).param("fim", fim));
+	}
+
+	private ResultActions recorrente(String id) throws Exception {
+		return mvc.perform(como(get("/recorrentes/" + id))).andExpect(status().isOk());
+	}
+
+	private ResultActions gastos() throws Exception {
+		return mvc.perform(como(get("/gastos"))).andExpect(status().isOk());
+	}
+
+	private String id(ResultActions resultado) throws Exception {
+		resultado.andExpect(status().isCreated());
+		final var id = texto(resultado, "/dados/id");
+		assertEquals(36, id.length());
+
+		return id;
+	}
+
+	private String texto(ResultActions resultado, String caminho) throws Exception {
+		return mapper.readTree(resultado.andReturn().getResponse().getContentAsString()).at(caminho).asString();
+	}
+
+	private <B extends AbstractMockHttpServletRequestBuilder<B>> B como(B requisicao) {
+		return requisicao.header(TailscaleProvedorIdentidade.CABECALHO_LOGIN, login);
+	}
+}

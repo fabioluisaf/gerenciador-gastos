@@ -66,6 +66,9 @@ public class Gasto extends EntidadeDaConta {
 	@Column(name = "numero_parcela")
 	private Integer numeroParcela;
 
+	@Column(name = "lancado_automaticamente", nullable = false)
+	private boolean lancadoAutomaticamente;
+
 	@PrePersist
 	@PreUpdate
 	void definirTipoMetodoPagamento() {

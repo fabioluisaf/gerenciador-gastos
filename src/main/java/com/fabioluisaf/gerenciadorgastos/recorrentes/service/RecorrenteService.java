@@ -1,0 +1,141 @@
+package com.fabioluisaf.gerenciadorgastos.recorrentes.service;
+
+import static java.util.stream.Collectors.groupingBy;
+import static java.util.stream.Collectors.mapping;
+import static java.util.stream.Collectors.toSet;
+
+import java.time.Clock;
+import java.time.LocalDate;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Set;
+import java.util.UUID;
+
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import com.fabioluisaf.gerenciadorgastos.gastos.service.GrupoPlanejadoService;
+import com.fabioluisaf.gerenciadorgastos.gastos.service.MetodoPagamentoService;
+import com.fabioluisaf.gerenciadorgastos.recorrentes.dto.CriarRecorrentesBody;
+import com.fabioluisaf.gerenciadorgastos.recorrentes.dto.RecorrenteResponse;
+import com.fabioluisaf.gerenciadorgastos.recorrentes.dto.SalvarRecorrenteBody;
+import com.fabioluisaf.gerenciadorgastos.recorrentes.exception.RecorrenteInvalidoException;
+import com.fabioluisaf.gerenciadorgastos.recorrentes.model.GastoRecorrente;
+import com.fabioluisaf.gerenciadorgastos.recorrentes.model.OcorrenciaRecorrente;
+import com.fabioluisaf.gerenciadorgastos.recorrentes.repository.GastoRecorrenteRepository;
+import com.fabioluisaf.gerenciadorgastos.recorrentes.repository.OcorrenciaRecorrenteRepository;
+
+import jakarta.persistence.EntityNotFoundException;
+import lombok.RequiredArgsConstructor;
+
+@Service
+@RequiredArgsConstructor
+@Transactional(readOnly = true)
+public class RecorrenteService {
+
+	private final GastoRecorrenteRepository recorrenteRepository;
+	private final OcorrenciaRecorrenteRepository ocorrenciaRepository;
+	private final OcorrenciaRecorrenteService ocorrenciaService;
+	private final MetodoPagamentoService metodoPagamentoService;
+	private final GrupoPlanejadoService grupoPlanejadoService;
+	private final Clock relogio;
+
+	public List<RecorrenteResponse> listar() {
+		final var hoje = LocalDate.now(relogio);
+		final var ocorrencias = ocorrenciaRepository.listarTodas().stream()
+				.collect(groupingBy(ocorrencia -> ocorrencia.getRecorrente().getId()));
+
+		return recorrenteRepository.findAllByOrderByNome().stream()
+				.map(recorrente -> RecorrenteResponse.from(
+						recorrente, ocorrencias.getOrDefault(recorrente.getId(), List.of()), hoje))
+				.toList();
+	}
+
+	public RecorrenteResponse detalhar(UUID id) {
+		return RecorrenteResponse.from(
+				buscarPorId(id), ocorrenciaRepository.listarPorRecorrente(id), LocalDate.now(relogio));
+	}
+
+	public List<OcorrenciaRecorrente> listarResolvidas(UUID id) {
+		buscarPorId(id);
+		return ocorrenciaRepository.listarPorRecorrente(id);
+	}
+
+	public List<OcorrenciaPendente> listarPendentes(LocalDate inicio, LocalDate fim) {
+		final var resolvidas = ocorrenciaRepository.listarTodas().stream()
+				.collect(groupingBy(
+						ocorrencia -> ocorrencia.getRecorrente().getId(),
+						mapping(OcorrenciaRecorrente::getData, toSet())));
+
+		return recorrenteRepository.findAllByOrderByNome().stream()
+				.flatMap(recorrente -> recorrente.datasEntre(inicio, fim).stream()
+						.filter(data -> !resolvidas.getOrDefault(recorrente.getId(), Set.of()).contains(data))
+						.map(data -> new OcorrenciaPendente(recorrente, data)))
+				.sorted(Comparator.comparing(OcorrenciaPendente::data))
+				.toList();
+	}
+
+	@Transactional
+	public GastoRecorrente criar(SalvarRecorrenteBody request) {
+		final var hoje = LocalDate.now(relogio);
+		final var recorrente = new GastoRecorrente();
+		recorrente.definirAgenda(request.frequencia(), request.intervalo(), request.inicio(),
+				request.inicio().isAfter(hoje) ? request.inicio() : hoje);
+
+		return salvar(recorrente, request, hoje);
+	}
+
+	@Transactional
+	public List<GastoRecorrente> criarTodos(CriarRecorrentesBody request) {
+		final var criados = request.recorrentes().stream().map(this::criar).toList();
+		if (request.grupoParaExcluirId() != null) {
+			grupoPlanejadoService.excluir(request.grupoParaExcluirId());
+		}
+
+		return criados;
+	}
+
+	@Transactional
+	public GastoRecorrente atualizar(UUID id, SalvarRecorrenteBody request) {
+		final var hoje = LocalDate.now(relogio);
+		final var recorrente = recorrenteRepository.buscarBloqueando(id).orElseThrow(() -> naoEncontrado(id));
+
+		if (!recorrente.mesmaAgenda(request.frequencia(), request.intervalo(), request.inicio())) {
+			if (request.inicio().isBefore(hoje)) {
+				throw new RecorrenteInvalidoException("PROXIMA_DATA_NO_PASSADO");
+			}
+			recorrente.definirAgenda(request.frequencia(), request.intervalo(), request.inicio(), request.inicio());
+		}
+
+		return salvar(recorrente, request, hoje);
+	}
+
+	@Transactional
+	public void excluir(UUID id) {
+		recorrenteRepository.delete(buscarPorId(id));
+	}
+
+	private GastoRecorrente salvar(GastoRecorrente recorrente, SalvarRecorrenteBody request, LocalDate hoje) {
+		recorrente.setNome(request.nome().strip());
+		recorrente.setValor(request.valor());
+		recorrente.setValorEstimado(request.valorEstimado());
+		recorrente.setCategoria(request.categoria().strip());
+		recorrente.setDescricao(request.descricao());
+		recorrente.setFim(request.fim());
+		recorrente.setMetodoPagamento(metodoPagamentoService.buscarEntidadePorId(request.metodoPagamentoId()));
+		recorrente.definirLancamentoAutomatico(request.lancamentoAutomatico(), hoje);
+
+		final var salvo = recorrenteRepository.saveAndFlush(recorrente);
+		ocorrenciaService.lancarAutomaticas(salvo, hoje);
+
+		return salvo;
+	}
+
+	private GastoRecorrente buscarPorId(UUID id) {
+		return recorrenteRepository.findById(id).orElseThrow(() -> naoEncontrado(id));
+	}
+
+	private static EntityNotFoundException naoEncontrado(UUID id) {
+		return new EntityNotFoundException("Gasto recorrente não encontrado: " + id);
+	}
+}

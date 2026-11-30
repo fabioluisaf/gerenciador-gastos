@@ -3,6 +3,7 @@ package com.fabioluisaf.gerenciadorgastos.gastos.service;
 import java.time.LocalDate;
 import java.time.YearMonth;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -15,6 +16,7 @@ import com.fabioluisaf.gerenciadorgastos.gastos.model.pagamento.Fatura;
 import com.fabioluisaf.gerenciadorgastos.gastos.model.pagamento.MetodoPagamento;
 import com.fabioluisaf.gerenciadorgastos.gastos.model.pagamento.TipoMetodoPagamento;
 import com.fabioluisaf.gerenciadorgastos.gastos.repository.FaturaRepository;
+import com.fabioluisaf.gerenciadorgastos.gastos.service.VencimentosPrevistos.PeriodoDoCartao;
 
 import lombok.RequiredArgsConstructor;
 
@@ -67,12 +69,27 @@ public class FaturaService {
 			return null;
 		}
 
+		return periodoDaCompra(metodo, dataCompra);
+	}
+
+	public VencimentosPrevistos calcularVencimentos() {
+		return new VencimentosPrevistos(faturaRepository.findAll().stream().collect(Collectors.toMap(
+				fatura -> new PeriodoDoCartao(
+						fatura.getMetodoPagamento().getId(), YearMonth.from(fatura.getDataFechamento())),
+				Fatura::getDataVencimento)));
+	}
+
+	static YearMonth periodoDaCompra(MetodoPagamento metodo, LocalDate dataCompra) {
 		final var periodo = YearMonth.from(dataCompra);
 		final var fechamentoDoMes = diaNoPeriodo(periodo, metodo.getDiaFechamento());
 
 		return dataCompra.isBefore(fechamentoDoMes)
 				? periodo
 				: periodo.plusMonths(1);
+	}
+
+	static LocalDate vencimentoDoPeriodo(MetodoPagamento metodo, YearMonth periodo) {
+		return dataVencimento(diaNoPeriodo(periodo, metodo.getDiaFechamento()), metodo.getDiaVencimento());
 	}
 
 	public YearMonth resolverPeriodo(MetodoPagamento metodo, LocalDate dataCompra, YearMonth periodoSelecionado) {

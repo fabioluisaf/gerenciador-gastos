@@ -1,0 +1,142 @@
+package com.fabioluisaf.gerenciadorgastos.recorrentes.model;
+
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+import java.util.Set;
+
+import com.fabioluisaf.gerenciadorgastos.contas.model.EntidadeDaConta;
+import com.fabioluisaf.gerenciadorgastos.gastos.model.pagamento.MetodoPagamento;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.Table;
+import lombok.AccessLevel;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+
+@Entity
+@Table(name = "gastos_recorrentes")
+@Getter
+@Setter
+@NoArgsConstructor
+public class GastoRecorrente extends EntidadeDaConta {
+
+	@Column(nullable = false)
+	private String nome;
+
+	@Column(nullable = false, precision = 19, scale = 2)
+	private BigDecimal valor;
+
+	@Column(name = "valor_estimado", nullable = false)
+	private boolean valorEstimado;
+
+	@Column(nullable = false)
+	private String categoria;
+
+	@ManyToOne(fetch = FetchType.LAZY, optional = false)
+	@JoinColumn(name = "metodo_pagamento_id", nullable = false)
+	private MetodoPagamento metodoPagamento;
+
+	@Column(columnDefinition = "text")
+	private String descricao;
+
+	@Enumerated(EnumType.STRING)
+	@Column(nullable = false, length = 20)
+	@Setter(AccessLevel.NONE)
+	private Frequencia frequencia;
+
+	@Column(nullable = false)
+	@Setter(AccessLevel.NONE)
+	private int intervalo;
+
+	@Column(nullable = false)
+	@Setter(AccessLevel.NONE)
+	private LocalDate inicio;
+
+	@Column
+	private LocalDate fim;
+
+	@Column(name = "acompanhar_desde", nullable = false)
+	@Setter(AccessLevel.NONE)
+	private LocalDate acompanharDesde;
+
+	@Column(name = "automatico_desde")
+	@Setter(AccessLevel.NONE)
+	private LocalDate automaticoDesde;
+
+	public void definirAgenda(Frequencia frequencia, int intervalo, LocalDate inicio, LocalDate acompanharDesde) {
+		this.frequencia = frequencia;
+		this.intervalo = intervalo;
+		this.inicio = inicio;
+		this.acompanharDesde = acompanharDesde;
+	}
+
+	public boolean mesmaAgenda(Frequencia frequencia, int intervalo, LocalDate inicio) {
+		return this.frequencia == frequencia && this.intervalo == intervalo && this.inicio.equals(inicio);
+	}
+
+	public void definirLancamentoAutomatico(boolean automatico, LocalDate hoje) {
+		if (!automatico || valorEstimado) {
+			automaticoDesde = null;
+		} else if (automaticoDesde == null) {
+			automaticoDesde = hoje;
+		}
+	}
+
+	public boolean isLancamentoAutomatico() {
+		return automaticoDesde != null;
+	}
+
+	public boolean aconteceEm(LocalDate data) {
+		return !datasEntre(data, data).isEmpty();
+	}
+
+	public List<LocalDate> datasEntre(LocalDate de, LocalDate ate) {
+		final var primeira = maisRecente(de, acompanharDesde);
+		final var ultima = fim != null && fim.isBefore(ate) ? fim : ate;
+		final var datas = new ArrayList<LocalDate>();
+
+		for (var numero = numeroAntesDe(primeira); !data(numero).isAfter(ultima); numero++) {
+			final var data = data(numero);
+			if (!data.isBefore(primeira)) {
+				datas.add(data);
+			}
+		}
+
+		return datas;
+	}
+
+	public Optional<LocalDate> proximaData(LocalDate hoje, Set<LocalDate> resolvidas) {
+		final var primeira = maisRecente(hoje, acompanharDesde);
+
+		for (var numero = numeroAntesDe(primeira); fim == null || !data(numero).isAfter(fim); numero++) {
+			final var data = data(numero);
+			if (!data.isBefore(primeira) && !resolvidas.contains(data)) {
+				return Optional.of(data);
+			}
+		}
+
+		return Optional.empty();
+	}
+
+	private LocalDate data(long numero) {
+		return inicio.plus(numero * intervalo, frequencia.getUnidade());
+	}
+
+	private long numeroAntesDe(LocalDate data) {
+		return Math.max(0, frequencia.getUnidade().between(inicio, data) / intervalo - 1);
+	}
+
+	private static LocalDate maisRecente(LocalDate uma, LocalDate outra) {
+		return uma.isAfter(outra) ? uma : outra;
+	}
+}

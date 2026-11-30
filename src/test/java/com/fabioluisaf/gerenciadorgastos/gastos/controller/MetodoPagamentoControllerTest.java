@@ -36,6 +36,7 @@ import com.fabioluisaf.gerenciadorgastos.gastos.repository.InstituicaoFinanceira
 import com.fabioluisaf.gerenciadorgastos.gastos.repository.MetodoPagamentoRepository;
 import com.fabioluisaf.gerenciadorgastos.gastos.service.InstituicaoFinanceiraService;
 import com.fabioluisaf.gerenciadorgastos.gastos.service.MetodoPagamentoService;
+import com.fabioluisaf.gerenciadorgastos.recorrentes.repository.GastoRecorrenteRepository;
 import com.fabioluisaf.gerenciadorgastos.shared.config.ApiProperties;
 import com.fabioluisaf.gerenciadorgastos.shared.exception.GlobalExceptionHandler;
 import com.fabioluisaf.gerenciadorgastos.shared.exception.NegocioExceptionHandler;
@@ -55,7 +56,7 @@ class MetodoPagamentoControllerTest {
 		when(instituicaoRepository.findById(InstituicoesTeste.NUBANK_ID)).thenReturn(Optional.of(InstituicoesTeste.nubank()));
 		when(instituicaoRepository.findById(InstituicoesTeste.CAIXA_ID)).thenReturn(Optional.of(InstituicoesTeste.caixa()));
 		final var service = new MetodoPagamentoService(
-				repository, gastoRepository, mock(FaturaRepository.class),
+				repository, gastoRepository, mock(FaturaRepository.class), mock(GastoRecorrenteRepository.class),
 				new InstituicaoFinanceiraService(instituicaoRepository, repository)
 		);
 		final var presenter = new ApiResponsePresenter(new ApiProperties("v1"));

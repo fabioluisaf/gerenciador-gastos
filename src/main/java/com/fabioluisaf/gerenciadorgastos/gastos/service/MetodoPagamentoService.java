@@ -19,6 +19,7 @@ import com.fabioluisaf.gerenciadorgastos.gastos.model.pagamento.metodos.Credito;
 import com.fabioluisaf.gerenciadorgastos.gastos.repository.FaturaRepository;
 import com.fabioluisaf.gerenciadorgastos.gastos.repository.GastoRepository;
 import com.fabioluisaf.gerenciadorgastos.gastos.repository.MetodoPagamentoRepository;
+import com.fabioluisaf.gerenciadorgastos.recorrentes.repository.GastoRecorrenteRepository;
 
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
@@ -31,6 +32,7 @@ public class MetodoPagamentoService {
 	private final MetodoPagamentoRepository metodoPagamentoRepository;
 	private final GastoRepository gastoRepository;
 	private final FaturaRepository faturaRepository;
+	private final GastoRecorrenteRepository recorrenteRepository;
 	private final InstituicaoFinanceiraService instituicaoFinanceiraService;
 
 	public Page<MetodoPagamento> listar(Pageable pageable) {
@@ -63,7 +65,8 @@ public class MetodoPagamentoService {
 	@Transactional
 	public void excluir(UUID id) {
 		final var metodo = buscarEntidadePorId(id);
-		if (gastoRepository.existsByMetodoPagamentoId(id) || faturaRepository.existsByMetodoPagamentoId(id)) {
+		if (gastoRepository.existsByMetodoPagamentoId(id) || faturaRepository.existsByMetodoPagamentoId(id)
+				|| recorrenteRepository.existsByMetodoPagamentoId(id)) {
 			throw new MetodoPagamentoEmUsoException();
 		}
 
