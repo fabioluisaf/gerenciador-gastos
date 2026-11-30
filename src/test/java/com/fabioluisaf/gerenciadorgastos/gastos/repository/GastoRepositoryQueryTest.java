@@ -294,12 +294,12 @@ class GastoRepositoryQueryTest {
 
 			final var listados = listar(session, true, filtro(null, null, null, null, null));
 			assertEquals(2, listados.size());
-			assertEquals(Set.of(1), listados.stream().filter((gasto) -> gasto.getCompraParcelada() != null)
+			assertEquals(Set.of(1), listados.stream().filter(gasto -> gasto.getCompraParcelada() != null)
 					.map(Gasto::getNumeroParcela).collect(Collectors.toSet()));
 
 			final var naFatura = listar(session, true, filtro(null, null, null, null, faturas.get(1).getId()));
 			assertEquals(2, naFatura.size());
-			assertEquals(Set.of(2), naFatura.stream().filter((gasto) -> gasto.getCompraParcelada() != null)
+			assertEquals(Set.of(2), naFatura.stream().filter(gasto -> gasto.getCompraParcelada() != null)
 					.map(Gasto::getNumeroParcela).collect(Collectors.toSet()));
 
 			assertEquals(List.of(new PeriodoComGastosResponse(2026, 11, 2)), new PeriodosGastosRepositoryImpl(session)

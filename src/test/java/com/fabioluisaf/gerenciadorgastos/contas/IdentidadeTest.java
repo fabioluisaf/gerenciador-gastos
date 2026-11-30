@@ -56,8 +56,9 @@ class IdentidadeTest {
 
 		assertEquals(new IdentidadeExterna("fixo", "dev@local", "dev@local"),
 				new FixoProvedorIdentidade(properties).identificar(new MockHttpServletRequest()).orElseThrow());
-		assertThrows(IllegalStateException.class,
-				() -> new FixoProvedorIdentidade(new IdentidadeProperties("fixo", null, null, null)));
+
+		final var semFixo = new IdentidadeProperties("fixo", null, null, null);
+		assertThrows(IllegalStateException.class, () -> new FixoProvedorIdentidade(semFixo));
 	}
 
 	@Test

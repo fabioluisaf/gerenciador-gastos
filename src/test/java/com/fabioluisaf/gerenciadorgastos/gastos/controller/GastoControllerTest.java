@@ -175,12 +175,12 @@ class GastoControllerTest {
 
 		verify(consultaService).listarPeriodosRealizados(new FiltrarPeriodosUrlParams(null, null, null));
 
-		final var metodoPagamentoId = UUID.randomUUID();
-		mvc.perform(get("/gastos/periodos").param("metodoPagamentoId", metodoPagamentoId.toString())
+		final var metodoFiltrado = UUID.randomUUID();
+		mvc.perform(get("/gastos/periodos").param("metodoPagamentoId", metodoFiltrado.toString())
 				.param("categoria", "Casa", "Lazer").param("nome", "acai"))
 				.andExpect(status().isOk());
 		verify(consultaService).listarPeriodosRealizados(
-				new FiltrarPeriodosUrlParams(List.of(metodoPagamentoId), List.of("Casa", "Lazer"), "acai"));
+				new FiltrarPeriodosUrlParams(List.of(metodoFiltrado), List.of("Casa", "Lazer"), "acai"));
 	}
 
 	@Test
