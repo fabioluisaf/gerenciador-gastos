@@ -101,6 +101,48 @@ class RecorrentesIntegracaoTest {
 	}
 
 	@Test
+	void semanalLancaNosDiasEscolhidosELevaOGrupoParaOGasto() throws Exception {
+		final var corpo = """
+				{"nome":"CPTM","valor":5.40,"valorEstimado":false,"categoria":"Transporte","metodoPagamentoId":"%s",
+				 "descricao":"Trem ida","frequencia":"SEMANAL","intervalo":3,"diasSemana":["SEXTA","SEGUNDA"],
+				 "inicio":"%s","fim":null,"lancamentoAutomatico":true,"grupoPlanejamento":" Trabalho "}""";
+		final var id = id(mvc.perform(como(post("/recorrentes")).contentType(MediaType.APPLICATION_JSON)
+				.content(corpo.formatted(pix, "14/12/2026"))));
+		recorrente(id)
+				.andExpect(jsonPath("$.dados.diasSemana", contains("SEGUNDA", "SEXTA")))
+				.andExpect(jsonPath("$.dados.grupoPlanejamento").value("Trabalho"));
+
+		relogio.irPara("2027-01-05");
+		agendado.lancar();
+
+		gastos().andExpect(jsonPath("$.dados[*].data", contains("04/01/2027", "18/12/2026", "14/12/2026")))
+				.andExpect(jsonPath("$.dados[0].grupoPlanejamento").value("Trabalho"));
+		mvc.perform(como(put("/recorrentes/" + id)).contentType(MediaType.APPLICATION_JSON)
+				.content(corpo.formatted(pix, "14/12/2026").replace("\"SEXTA\",\"SEGUNDA\"", "\"SEGUNDA\",\"SEXTA\"")))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.dados.proximaData").value("08/01/2027"));
+		mvc.perform(como(put("/recorrentes/" + id)).contentType(MediaType.APPLICATION_JSON)
+				.content(corpo.formatted(pix, "14/12/2026").replace("\"SEXTA\",\"SEGUNDA\"", "\"SEXTA\"")))
+				.andExpect(status().isBadRequest());
+	}
+
+	@Test
+	void guardaOGrupoDoGastoPlanejado() throws Exception {
+		final var corpo = """
+				{"data":"20/12/2026","nome":"Presente","valor":50,"categoria":"Casa","metodoPagamentoId":"%s",
+				 "realizado":false,"grupoPlanejamento":%s}""";
+		final var id = id(mvc.perform(como(post("/gastos")).contentType(MediaType.APPLICATION_JSON)
+				.content(corpo.formatted(pix, "\"Natal\""))));
+		mvc.perform(como(get("/gastos/planejados")))
+				.andExpect(jsonPath("$.dados[0].grupoPlanejamento").value("Natal"));
+
+		mvc.perform(como(put("/gastos/" + id)).contentType(MediaType.APPLICATION_JSON)
+				.content(corpo.formatted(pix, "\" \""))).andExpect(status().isOk());
+		mvc.perform(como(get("/gastos/" + id)))
+				.andExpect(jsonPath("$.dados.grupoPlanejamento").isEmpty());
+	}
+
+	@Test
 	void naoMisturaAsContasAoLancar() throws Exception {
 		criar("Internet", "99.90", false, "MENSAL", "05/12/2026", true, pix);
 		final var ana = login;
@@ -243,6 +285,7 @@ class RecorrentesIntegracaoTest {
 				.andExpect(jsonPath("$.dados[1].planejado").value(50.0))
 				.andExpect(jsonPath("$.dados[1].recorrente").value(100.0))
 				.andExpect(jsonPath("$.dados[1].total").value(250.0))
+				.andExpect(jsonPath("$.dados[1].planejados[*].nome", contains("Presente")))
 				.andExpect(jsonPath("$.dados[1].estimado").value(false))
 				.andExpect(jsonPath("$.dados[2].recorrente").value(1340.0))
 				.andExpect(jsonPath("$.dados[2].estimado").value(true));

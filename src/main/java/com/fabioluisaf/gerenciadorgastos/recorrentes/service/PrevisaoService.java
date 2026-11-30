@@ -4,6 +4,7 @@ import java.math.BigDecimal;
 import java.time.Clock;
 import java.time.LocalDate;
 import java.time.YearMonth;
+import java.util.Comparator;
 import java.util.List;
 import java.util.function.Predicate;
 import java.util.stream.IntStream;
@@ -16,6 +17,7 @@ import com.fabioluisaf.gerenciadorgastos.gastos.model.pagamento.TipoMetodoPagame
 import com.fabioluisaf.gerenciadorgastos.gastos.repository.GastoRepository;
 import com.fabioluisaf.gerenciadorgastos.gastos.service.FaturaService;
 import com.fabioluisaf.gerenciadorgastos.recorrentes.dto.PrevisaoMensalResponse;
+import com.fabioluisaf.gerenciadorgastos.recorrentes.dto.PrevisaoMensalResponse.ItemPlanejado;
 import com.fabioluisaf.gerenciadorgastos.recorrentes.dto.PrevisaoMensalResponse.ItemRecorrente;
 
 import lombok.RequiredArgsConstructor;
@@ -59,7 +61,14 @@ public class PrevisaoService {
 		final Predicate<Gasto> parcela = gasto -> gasto.getCompraParcelada() != null;
 		final var parcelas = somar(doMes, parcela);
 		final var realizado = somar(doMes, parcela.negate().and(Gasto::isRealizado));
-		final var planejado = somar(doMes, parcela.negate().and(gasto -> !gasto.isRealizado()));
+		final var avulsoPlanejado = parcela.negate().and(gasto -> !gasto.isRealizado());
+		final var planejado = somar(doMes, avulsoPlanejado);
+		final var planejados = doMes.stream()
+				.filter(avulsoPlanejado)
+				.map(gasto -> new ItemPlanejado(
+						gasto.getNome(), gasto.getDescricao(), gasto.getData(), gasto.getValor()))
+				.sorted(Comparator.comparing(ItemPlanejado::data, Comparator.nullsLast(Comparator.naturalOrder())))
+				.toList();
 		final var itens = recorrentes.stream()
 				.filter(previsto -> previsto.periodo().equals(periodo))
 				.map(RecorrentePrevisto::item)
@@ -69,7 +78,7 @@ public class PrevisaoService {
 		return new PrevisaoMensalResponse(
 				periodo.toString(), realizado, parcelas, planejado, recorrente,
 				realizado.add(parcelas).add(planejado).add(recorrente),
-				itens.stream().anyMatch(ItemRecorrente::valorEstimado), itens);
+				itens.stream().anyMatch(ItemRecorrente::valorEstimado), itens, planejados);
 	}
 
 	private static BigDecimal somar(List<Gasto> gastos, Predicate<Gasto> filtro) {
@@ -87,8 +96,8 @@ public class PrevisaoService {
 		ItemRecorrente item() {
 			final var recorrente = pendente.recorrente();
 
-			return new ItemRecorrente(recorrente.getNome(), pendente.data(), recorrente.getValor(),
-					recorrente.isValorEstimado(), recorrente.getFrequencia());
+			return new ItemRecorrente(recorrente.getNome(), recorrente.getDescricao(), pendente.data(),
+					recorrente.getValor(), recorrente.isValorEstimado(), recorrente.getFrequencia());
 		}
 	}
 }

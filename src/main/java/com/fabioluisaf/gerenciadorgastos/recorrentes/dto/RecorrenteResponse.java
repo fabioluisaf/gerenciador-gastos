@@ -7,6 +7,7 @@ import java.util.UUID;
 import java.util.stream.Collectors;
 
 import com.fabioluisaf.gerenciadorgastos.gastos.dto.response.listagem.MetodoPagamentoResumidoResponse;
+import com.fabioluisaf.gerenciadorgastos.recorrentes.model.DiaSemana;
 import com.fabioluisaf.gerenciadorgastos.recorrentes.model.Frequencia;
 import com.fabioluisaf.gerenciadorgastos.recorrentes.model.GastoRecorrente;
 import com.fabioluisaf.gerenciadorgastos.recorrentes.model.OcorrenciaRecorrente;
@@ -35,6 +36,8 @@ public record RecorrenteResponse(
 
     int intervalo,
 
+    List<DiaSemana> diasSemana,
+
     @JsonSerialize(using = DataSerializer.class)
     LocalDate inicio,
 
@@ -48,7 +51,9 @@ public record RecorrenteResponse(
 
     int pendentes,
 
-    AumentoResponse aumento
+    AumentoResponse aumento,
+
+    String grupoPlanejamento
 ) {
 
 	public static RecorrenteResponse from(
@@ -72,12 +77,14 @@ public record RecorrenteResponse(
 				entidade.getDescricao(),
 				entidade.getFrequencia(),
 				entidade.getIntervalo(),
+				entidade.getAgenda().diasSemana(),
 				entidade.getInicio(),
 				entidade.getFim(),
 				entidade.isLancamentoAutomatico(),
 				entidade.proximaData(hoje, resolvidas).orElse(null),
 				(int) pendentes,
-				aumento(maisRecentesPrimeiro)
+				aumento(maisRecentesPrimeiro),
+				entidade.getGrupoPlanejamento()
 		);
 	}
 

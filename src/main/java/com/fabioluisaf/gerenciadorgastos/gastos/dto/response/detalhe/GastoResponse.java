@@ -32,6 +32,8 @@ public record GastoResponse(
 
     boolean realizado,
 
+    String grupoPlanejamento,
+
     @JsonInclude(JsonInclude.Include.NON_NULL)
     InformacoesParcelaResponse parcela
 ) {
@@ -54,6 +56,7 @@ public record GastoResponse(
             entidade.getFatura() == null ? null : InformacoesFaturaResponse.from(entidade.getFatura()),
             entidade.getDescricao(),
             entidade.isRealizado(),
+            entidade.getGrupoPlanejamento(),
             parcela
         );
 	}

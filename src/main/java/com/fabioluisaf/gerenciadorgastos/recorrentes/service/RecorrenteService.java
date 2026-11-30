@@ -24,6 +24,7 @@ import com.fabioluisaf.gerenciadorgastos.recorrentes.model.GastoRecorrente;
 import com.fabioluisaf.gerenciadorgastos.recorrentes.model.OcorrenciaRecorrente;
 import com.fabioluisaf.gerenciadorgastos.recorrentes.repository.GastoRecorrenteRepository;
 import com.fabioluisaf.gerenciadorgastos.recorrentes.repository.OcorrenciaRecorrenteRepository;
+import com.fabioluisaf.gerenciadorgastos.shared.texto.Textos;
 
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
@@ -79,8 +80,7 @@ public class RecorrenteService {
 	public GastoRecorrente criar(SalvarRecorrenteBody request) {
 		final var hoje = LocalDate.now(relogio);
 		final var recorrente = new GastoRecorrente();
-		recorrente.definirAgenda(request.frequencia(), request.intervalo(), request.inicio(),
-				request.inicio().isAfter(hoje) ? request.inicio() : hoje);
+		recorrente.definirAgenda(request.agenda(), request.inicio().isAfter(hoje) ? request.inicio() : hoje);
 
 		return salvar(recorrente, request, hoje);
 	}
@@ -100,11 +100,11 @@ public class RecorrenteService {
 		final var hoje = LocalDate.now(relogio);
 		final var recorrente = recorrenteRepository.buscarBloqueando(id).orElseThrow(() -> naoEncontrado(id));
 
-		if (!recorrente.mesmaAgenda(request.frequencia(), request.intervalo(), request.inicio())) {
+		if (!recorrente.getAgenda().equals(request.agenda())) {
 			if (request.inicio().isBefore(hoje)) {
 				throw new RecorrenteInvalidoException("PROXIMA_DATA_NO_PASSADO");
 			}
-			recorrente.definirAgenda(request.frequencia(), request.intervalo(), request.inicio(), request.inicio());
+			recorrente.definirAgenda(request.agenda(), request.inicio());
 		}
 
 		return salvar(recorrente, request, hoje);
@@ -121,6 +121,7 @@ public class RecorrenteService {
 		recorrente.setValorEstimado(request.valorEstimado());
 		recorrente.setCategoria(request.categoria().strip());
 		recorrente.setDescricao(request.descricao());
+		recorrente.setGrupoPlanejamento(Textos.semVazio(request.grupoPlanejamento()));
 		recorrente.setFim(request.fim());
 		recorrente.setMetodoPagamento(metodoPagamentoService.buscarEntidadePorId(request.metodoPagamentoId()));
 		recorrente.definirLancamentoAutomatico(request.lancamentoAutomatico(), hoje);

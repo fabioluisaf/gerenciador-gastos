@@ -2,8 +2,11 @@ package com.fabioluisaf.gerenciadorgastos.recorrentes.dto;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.List;
 import java.util.UUID;
 
+import com.fabioluisaf.gerenciadorgastos.recorrentes.model.Agenda;
+import com.fabioluisaf.gerenciadorgastos.recorrentes.model.DiaSemana;
 import com.fabioluisaf.gerenciadorgastos.recorrentes.model.Frequencia;
 import com.fabioluisaf.gerenciadorgastos.shared.serialization.DataDeserializer;
 
@@ -48,6 +51,9 @@ public record SalvarRecorrenteBody(
     @Max(99)
     Integer intervalo,
 
+    @Size(max = 7)
+    List<@NotNull DiaSemana> diasSemana,
+
     @NotNull
     @JsonDeserialize(using = DataDeserializer.class)
     LocalDate inicio,
@@ -56,11 +62,18 @@ public record SalvarRecorrenteBody(
     LocalDate fim,
 
     @NotNull
-    Boolean lancamentoAutomatico
+    Boolean lancamentoAutomatico,
+
+    @Size(max = 255)
+    String grupoPlanejamento
 ) {
 
 	@AssertTrue(message = "FIM_ANTES_DO_INICIO")
 	public boolean isFimValido() {
 		return inicio == null || fim == null || !fim.isBefore(inicio);
+	}
+
+	public Agenda agenda() {
+		return new Agenda(frequencia, intervalo, diasSemana, inicio);
 	}
 }

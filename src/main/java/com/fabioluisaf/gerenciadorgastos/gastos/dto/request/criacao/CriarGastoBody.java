@@ -8,6 +8,7 @@ import java.util.UUID;
 import com.fabioluisaf.gerenciadorgastos.gastos.model.Gasto;
 import com.fabioluisaf.gerenciadorgastos.shared.serialization.DataDeserializer;
 import com.fabioluisaf.gerenciadorgastos.shared.serialization.PeriodoDeserializer;
+import com.fabioluisaf.gerenciadorgastos.shared.texto.Textos;
 import com.fabioluisaf.gerenciadorgastos.shared.validation.DataObrigatoriaSeRealizado;
 import com.fabioluisaf.gerenciadorgastos.shared.validation.RequestGastoComDataERealizacao;
 
@@ -45,7 +46,10 @@ public record CriarGastoBody(
     String descricao,
 
     @NotNull
-    Boolean realizado
+    Boolean realizado,
+
+    @Size(max = 255)
+    String grupoPlanejamento
 ) implements RequestGastoComDataERealizacao {
 	@AssertTrue(message = "DATA_OU_FATURA_OBRIGATORIA")
 	public boolean isDataOuFaturaInformada() {
@@ -60,6 +64,7 @@ public record CriarGastoBody(
         gasto.setCategoria(categoria);
         gasto.setDescricao(descricao);
         gasto.setRealizado(realizado);
+        gasto.setGrupoPlanejamento(Textos.semVazio(grupoPlanejamento));
         
         return gasto;
     }

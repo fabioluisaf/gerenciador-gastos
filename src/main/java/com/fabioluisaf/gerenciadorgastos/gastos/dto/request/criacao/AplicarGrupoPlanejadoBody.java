@@ -38,7 +38,7 @@ public record AplicarGrupoPlanejadoBody(
 	public CriarGastoBody gastoPlanejado(ItemGrupoPlanejadoBody item) {
 		return new CriarGastoBody(
 				data, item.nome().strip(), item.valor(), item.categoria().strip(), metodoPagamentoId, faturaPeriodo,
-				item.descricao(), false
+				item.descricao(), false, null
 		);
 	}
 }

@@ -65,14 +65,14 @@ class GastoServiceTest {
 		when(repository.save(any(Gasto.class))).thenAnswer(invocacao -> invocacao.getArgument(0));
 
 		final var explicito = new CriarGastoBody(null, "Compra", BigDecimal.TEN, "Casa",
-				metodoId, periodo, null, false);
+				metodoId, periodo, null, false, null);
 		assertSame(fatura, service.criar(explicito).getFatura());
 		final var sugerido = new CriarGastoBody(data, "Compra", BigDecimal.TEN, "Casa",
-				metodoId, null, null, true);
+				metodoId, null, null, true, null);
 		assertSame(fatura, service.criar(sugerido).getFatura());
 
 		final var semPeriodo = new CriarGastoBody(null, "Compra", BigDecimal.TEN, "Casa",
-				metodoId, null, null, false);
+				metodoId, null, null, false, null);
 		assertEquals("FATURA_OBRIGATORIA_SEM_DATA_DA_COMPRA",
 				assertThrows(PagamentoInvalidoException.class, () -> service.criar(semPeriodo)).getMessage());
 		when(metodoPagamentoService.buscarEntidadePorId(metodoId)).thenReturn(metodoPagamento);
@@ -84,7 +84,7 @@ class GastoServiceTest {
 	void criaGastoComDadosDaRequisicao() {
 		final var request = new CriarGastoBody(
 				LocalDate.of(2026, 12, 5), "Mercado", new BigDecimal("25.50"), "Alimentacao",
-				metodoPagamento.getId(), null, "compra", false
+				metodoPagamento.getId(), null, "compra", false, null
 		);
 		when(metodoPagamentoService.buscarEntidadePorId(metodoPagamento.getId())).thenReturn(metodoPagamento);
 		when(repository.save(any(Gasto.class))).thenAnswer(invocation -> invocation.getArgument(0));
@@ -109,7 +109,7 @@ class GastoServiceTest {
 		when(repository.save(gasto)).thenReturn(gasto);
 		final var request = new AtualizarGastoBody(
 				LocalDate.of(2026, 2, 16), "Novo", BigDecimal.ZERO, "Casa",
-				metodoPagamento.getId(), null, "atualizado", true
+				metodoPagamento.getId(), null, "atualizado", true, null
 		);
 		when(metodoPagamentoService.buscarEntidadePorId(metodoPagamento.getId())).thenReturn(metodoPagamento);
 		assertSame(gasto, service.buscarPorId(id));

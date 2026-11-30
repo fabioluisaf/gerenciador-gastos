@@ -21,9 +21,11 @@ class GastoRecorrenteTest {
 		return List.of(datas).stream().map(LocalDate::parse).toList();
 	}
 
-	private static GastoRecorrente recorrente(Frequencia frequencia, int intervalo, String inicio) {
+	private static GastoRecorrente recorrente(
+			Frequencia frequencia, int intervalo, String inicio, DiaSemana... diasSemana) {
+
 		final var recorrente = new GastoRecorrente();
-		recorrente.definirAgenda(frequencia, intervalo, dia(inicio), dia(inicio));
+		recorrente.definirAgenda(new Agenda(frequencia, intervalo, List.of(diasSemana), dia(inicio)), dia(inicio));
 
 		return recorrente;
 	}
@@ -45,6 +47,39 @@ class GastoRecorrenteTest {
 	}
 
 	@Test
+	void semanalRepeteNosDiasEscolhidos() {
+		final var patins = recorrente(
+				Frequencia.SEMANAL, 1, "2026-12-03", DiaSemana.SABADO, DiaSemana.QUARTA, DiaSemana.SABADO);
+
+		assertEquals(List.of(DiaSemana.QUARTA, DiaSemana.SABADO), patins.getAgenda().diasSemana());
+		assertEquals(dias("2026-12-05", "2026-12-09", "2026-12-12", "2026-12-16"),
+				patins.datasEntre(dia("2026-11-01"), dia("2026-12-18")));
+		assertEquals(Optional.of(dia("2026-12-09")), patins.proximaData(dia("2026-12-06"), Set.of()));
+	}
+
+	@Test
+	void semanalComIntervaloRepeteTodosOsDiasDaMesmaSemana() {
+		final var trem = recorrente(Frequencia.SEMANAL, 3, "2026-12-14",
+				DiaSemana.SEGUNDA, DiaSemana.TERCA, DiaSemana.QUARTA, DiaSemana.QUINTA, DiaSemana.SEXTA);
+
+		assertEquals(dias(
+				"2026-12-14", "2026-12-15", "2026-12-16", "2026-12-17", "2026-12-18",
+				"2027-01-04", "2027-01-05", "2027-01-06", "2027-01-07", "2027-01-08"),
+				trem.datasEntre(dia("2026-12-01"), dia("2027-01-24")));
+		assertEquals(dias("2027-01-07", "2027-01-08", "2027-01-25"),
+				trem.datasEntre(dia("2027-01-07"), dia("2027-01-25")));
+		assertFalse(trem.aconteceEm(dia("2026-12-21")));
+	}
+
+	@Test
+	void semanalSemDiasUsaODiaDoInicioEAsOutrasFrequenciasIgnoramOsDias() {
+		assertEquals(List.of(DiaSemana.TERCA),
+				recorrente(Frequencia.SEMANAL, 1, "2026-12-01").getAgenda().diasSemana());
+		assertEquals(List.of(),
+				recorrente(Frequencia.MENSAL, 1, "2026-12-01", DiaSemana.SEXTA).getAgenda().diasSemana());
+	}
+
+	@Test
 	void anualEm29DeFevereiroCaiNoDia28ForaDoAnoBissexto() {
 		assertEquals(dias("2028-02-29", "2029-02-28", "2032-02-29"),
 				recorrente(Frequencia.ANUAL, 1, "2028-02-29").datasEntre(dia("2028-01-01"), dia("2032-12-31")).stream()
@@ -55,7 +90,8 @@ class GastoRecorrenteTest {
 	@Test
 	void naoVaiAlemDoFimNemVoltaAntesDeComecarAAcompanhar() {
 		final var recorrente = new GastoRecorrente();
-		recorrente.definirAgenda(Frequencia.MENSAL, 1, dia("2026-01-05"), dia("2026-11-30"));
+		recorrente.definirAgenda(
+				new Agenda(Frequencia.MENSAL, 1, List.of(), dia("2026-01-05")), dia("2026-11-30"));
 		recorrente.setFim(dia("2027-01-05"));
 
 		assertEquals(dias("2026-12-05", "2027-01-05"), recorrente.datasEntre(dia("2026-01-01"), dia("2027-12-31")));

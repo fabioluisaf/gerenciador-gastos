@@ -14,6 +14,7 @@ import com.fabioluisaf.gerenciadorgastos.gastos.exception.ParcelaOperacaoInvalid
 import com.fabioluisaf.gerenciadorgastos.gastos.model.Gasto;
 import com.fabioluisaf.gerenciadorgastos.gastos.model.pagamento.TipoMetodoPagamento;
 import com.fabioluisaf.gerenciadorgastos.gastos.repository.GastoRepository;
+import com.fabioluisaf.gerenciadorgastos.shared.texto.Textos;
 
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
@@ -59,6 +60,7 @@ public class GastoService {
 		entidade.setCategoria(request.categoria());
 		entidade.setDescricao(request.descricao());
 		entidade.setRealizado(request.realizado());
+		entidade.setGrupoPlanejamento(Textos.semVazio(request.grupoPlanejamento()));
 
 		return gastoRepository.save(entidade);
 	}

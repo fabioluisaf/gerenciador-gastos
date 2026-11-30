@@ -99,7 +99,8 @@ public class OcorrenciaRecorrenteService {
 	private Gasto criarGasto(GastoRecorrente recorrente, BigDecimal valor, LocalDate data) {
 		return gastoService.criar(new CriarGastoBody(
 				data, recorrente.getNome(), valor, recorrente.getCategoria(),
-				recorrente.getMetodoPagamento().getId(), null, recorrente.getDescricao(), true));
+				recorrente.getMetodoPagamento().getId(), null, recorrente.getDescricao(), true,
+				recorrente.getGrupoPlanejamento()));
 	}
 
 	private GastoRecorrente bloquearPendente(UUID recorrenteId, LocalDate data) {

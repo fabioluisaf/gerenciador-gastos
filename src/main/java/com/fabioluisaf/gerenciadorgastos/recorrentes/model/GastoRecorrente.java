@@ -11,6 +11,7 @@ import com.fabioluisaf.gerenciadorgastos.contas.model.EntidadeDaConta;
 import com.fabioluisaf.gerenciadorgastos.gastos.model.pagamento.MetodoPagamento;
 
 import jakarta.persistence.Column;
+import jakarta.persistence.Convert;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
@@ -49,6 +50,9 @@ public class GastoRecorrente extends EntidadeDaConta {
 	@Column(columnDefinition = "text")
 	private String descricao;
 
+	@Column(name = "grupo_planejamento")
+	private String grupoPlanejamento;
+
 	@Enumerated(EnumType.STRING)
 	@Column(nullable = false, length = 20)
 	@Setter(AccessLevel.NONE)
@@ -57,6 +61,12 @@ public class GastoRecorrente extends EntidadeDaConta {
 	@Column(nullable = false)
 	@Setter(AccessLevel.NONE)
 	private int intervalo;
+
+	@Convert(converter = DiasSemanaConverter.class)
+	@Column(name = "dias_semana", length = 60)
+	@Getter(AccessLevel.NONE)
+	@Setter(AccessLevel.NONE)
+	private List<DiaSemana> diasSemana = List.of();
 
 	@Column(nullable = false)
 	@Setter(AccessLevel.NONE)
@@ -73,15 +83,16 @@ public class GastoRecorrente extends EntidadeDaConta {
 	@Setter(AccessLevel.NONE)
 	private LocalDate automaticoDesde;
 
-	public void definirAgenda(Frequencia frequencia, int intervalo, LocalDate inicio, LocalDate acompanharDesde) {
-		this.frequencia = frequencia;
-		this.intervalo = intervalo;
-		this.inicio = inicio;
-		this.acompanharDesde = acompanharDesde;
+	public Agenda getAgenda() {
+		return new Agenda(frequencia, intervalo, diasSemana, inicio);
 	}
 
-	public boolean mesmaAgenda(Frequencia frequencia, int intervalo, LocalDate inicio) {
-		return this.frequencia == frequencia && this.intervalo == intervalo && this.inicio.equals(inicio);
+	public void definirAgenda(Agenda agenda, LocalDate acompanharDesde) {
+		this.frequencia = agenda.frequencia();
+		this.intervalo = agenda.intervalo();
+		this.diasSemana = agenda.diasSemana();
+		this.inicio = agenda.inicio();
+		this.acompanharDesde = acompanharDesde;
 	}
 
 	public void definirLancamentoAutomatico(boolean automatico, LocalDate hoje) {
@@ -101,12 +112,13 @@ public class GastoRecorrente extends EntidadeDaConta {
 	}
 
 	public List<LocalDate> datasEntre(LocalDate de, LocalDate ate) {
+		final var agenda = getAgenda();
 		final var primeira = maisRecente(de, acompanharDesde);
 		final var ultima = fim != null && fim.isBefore(ate) ? fim : ate;
 		final var datas = new ArrayList<LocalDate>();
 
-		for (var numero = numeroAntesDe(primeira); !data(numero).isAfter(ultima); numero++) {
-			final var data = data(numero);
+		for (var numero = agenda.numeroAntesDe(primeira); !agenda.data(numero).isAfter(ultima); numero++) {
+			final var data = agenda.data(numero);
 			if (!data.isBefore(primeira)) {
 				datas.add(data);
 			}
@@ -116,24 +128,17 @@ public class GastoRecorrente extends EntidadeDaConta {
 	}
 
 	public Optional<LocalDate> proximaData(LocalDate hoje, Set<LocalDate> resolvidas) {
+		final var agenda = getAgenda();
 		final var primeira = maisRecente(hoje, acompanharDesde);
 
-		for (var numero = numeroAntesDe(primeira); fim == null || !data(numero).isAfter(fim); numero++) {
-			final var data = data(numero);
+		for (var numero = agenda.numeroAntesDe(primeira); fim == null || !agenda.data(numero).isAfter(fim); numero++) {
+			final var data = agenda.data(numero);
 			if (!data.isBefore(primeira) && !resolvidas.contains(data)) {
 				return Optional.of(data);
 			}
 		}
 
 		return Optional.empty();
-	}
-
-	private LocalDate data(long numero) {
-		return inicio.plus(numero * intervalo, frequencia.getUnidade());
-	}
-
-	private long numeroAntesDe(LocalDate data) {
-		return Math.max(0, frequencia.getUnidade().between(inicio, data) / intervalo - 1);
 	}
 
 	private static LocalDate maisRecente(LocalDate uma, LocalDate outra) {

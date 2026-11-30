@@ -42,9 +42,9 @@ class RequestValidationTest {
 
 		for (final var request : List.of(
 				new CriarGastoBody(LocalDate.of(2026, 1, 1), nome, valor, "Casa",
-						metodoPagamentoId, null, descricao, false),
+						metodoPagamentoId, null, descricao, false, null),
 				new AtualizarGastoBody(LocalDate.of(2026, 1, 1), nome, valor, "Casa",
-						metodoPagamentoId, null, descricao, false),
+						metodoPagamentoId, null, descricao, false, null),
 				new CriarCompraParceladaBody(LocalDate.of(2026, 1, 1), nome, valor, 1000,
 						"Casa", metodoPagamentoId, null, descricao, null),
 				new AtualizarCompraParceladaBody(nome, "Casa", metodoPagamentoId, null, descricao,
@@ -64,9 +64,9 @@ class RequestValidationTest {
 		final var data = LocalDate.of(2026, 1, 1);
 
 		assertTrue(validator.validate(new CriarGastoBody(data, "Estorno", estorno, "Casa",
-				metodoPagamentoId, null, null, true)).isEmpty());
+				metodoPagamentoId, null, null, true, null)).isEmpty());
 		assertTrue(validator.validate(new AtualizarGastoBody(data, "Estorno", estorno, "Casa",
-				metodoPagamentoId, null, null, true)).isEmpty());
+				metodoPagamentoId, null, null, true, null)).isEmpty());
 
 		final var compra = validator.validate(new CriarCompraParceladaBody(data, "Compra", estorno, 2,
 				"Casa", metodoPagamentoId, null, null, null));
@@ -86,12 +86,12 @@ class RequestValidationTest {
 
 		assertViolacoes(
 				new CriarGastoBody(LocalDate.of(2026, 1, 1), nomeLongo, new BigDecimal("1.001"),
-						"Casa", metodoPagamentoId, null, descricaoLonga, false),
+						"Casa", metodoPagamentoId, null, descricaoLonga, false, null),
 				Set.of("nome", "valor", "descricao")
 		);
 		assertViolacoes(
 				new AtualizarGastoBody(LocalDate.of(2026, 1, 1), nomeLongo, new BigDecimal("1.001"),
-						"Casa", metodoPagamentoId, null, descricaoLonga, false),
+						"Casa", metodoPagamentoId, null, descricaoLonga, false, null),
 				Set.of("nome", "valor", "descricao")
 		);
 		assertViolacoes(
@@ -145,15 +145,15 @@ class RequestValidationTest {
 		final var periodo = YearMonth.of(2026, 12);
 
 		for (final var request : List.of(
-				new CriarGastoBody(null, "Aluguel", BigDecimal.TEN, "Casa", metodoPagamentoId, null, null, false),
-				new AtualizarGastoBody(null, "Aluguel", BigDecimal.TEN, "Casa", metodoPagamentoId, null, null, false))) {
+				new CriarGastoBody(null, "Aluguel", BigDecimal.TEN, "Casa", metodoPagamentoId, null, null, false, null),
+				new AtualizarGastoBody(null, "Aluguel", BigDecimal.TEN, "Casa", metodoPagamentoId, null, null, false, null))) {
 			assertEquals(Set.of("DATA_OU_FATURA_OBRIGATORIA"), validator.validate(request).stream()
 					.map(violacao -> violacao.getMessage()).collect(Collectors.toSet()));
 		}
 
 		assertTrue(validator.validate(new CriarGastoBody(null, "Viagem", BigDecimal.TEN, "Lazer",
-				metodoPagamentoId, periodo, null, false)).isEmpty());
+				metodoPagamentoId, periodo, null, false, null)).isEmpty());
 		assertTrue(validator.validate(new AtualizarGastoBody(null, "Viagem", BigDecimal.TEN, "Lazer",
-				metodoPagamentoId, periodo, null, false)).isEmpty());
+				metodoPagamentoId, periodo, null, false, null)).isEmpty());
 	}
 }

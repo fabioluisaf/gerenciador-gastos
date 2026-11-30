@@ -44,7 +44,10 @@ public record AtualizarGastoBody(
     String descricao,
 
     @NotNull
-    Boolean realizado
+    Boolean realizado,
+
+    @Size(max = 255)
+    String grupoPlanejamento
 ) implements RequestGastoComDataERealizacao {
 	@AssertTrue(message = "DATA_OU_FATURA_OBRIGATORIA")
 	public boolean isDataOuFaturaInformada() {

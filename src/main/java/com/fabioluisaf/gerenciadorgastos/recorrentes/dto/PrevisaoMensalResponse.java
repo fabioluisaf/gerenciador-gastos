@@ -17,11 +17,26 @@ public record PrevisaoMensalResponse(
     BigDecimal recorrente,
     BigDecimal total,
     boolean estimado,
-    List<ItemRecorrente> recorrentes
+    List<ItemRecorrente> recorrentes,
+    List<ItemPlanejado> planejados
 ) {
+
+	public record ItemPlanejado(
+        String nome,
+
+        String descricao,
+
+        @JsonSerialize(using = DataSerializer.class)
+        LocalDate data,
+
+        BigDecimal valor
+	) {
+	}
 
 	public record ItemRecorrente(
         String nome,
+
+        String descricao,
 
         @JsonSerialize(using = DataSerializer.class)
         LocalDate data,

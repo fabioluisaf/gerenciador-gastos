@@ -69,6 +69,9 @@ public class Gasto extends EntidadeDaConta {
 	@Column(name = "lancado_automaticamente", nullable = false)
 	private boolean lancadoAutomaticamente;
 
+	@Column(name = "grupo_planejamento")
+	private String grupoPlanejamento;
+
 	@PrePersist
 	@PreUpdate
 	void definirTipoMetodoPagamento() {
