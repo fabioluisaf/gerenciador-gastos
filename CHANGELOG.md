@@ -1,5 +1,16 @@
 # Changelog
 
+## 2.4.0
+- **Antes de publicar:** fazer backup do banco. A migração V15 cria `gastos_recorrentes` e `ocorrencias_recorrentes` e adiciona `lancado_automaticamente` em `gastos`, sem alterar os gastos que já existem.
+- Gastos recorrentes semanais, mensais ou anuais, com intervalo e fim opcional, em `/recorrentes` (listar, buscar, criar, atualizar e excluir). A resposta traz a próxima data, quantas datas estão pendentes e o aumento de preço, quando houver. Excluir um recorrente mantém os gastos já lançados.
+- Recorrentes de valor fixo podem ser lançados automaticamente na data; os de valor estimado sempre esperam confirmação. Datas que passaram com o servidor desligado são lançadas com a data certa, cada data é lançada uma única vez, e apagar o gasto lançado conta como data pulada. Nada é criado retroativamente no cadastro.
+- Datas de cada recorrente: `GET /recorrentes/pendentes`, `GET /recorrentes/{id}/ocorrencias`, `POST .../ocorrencias/{data}/lancamento`, `PUT .../ocorrencias/{data}/vinculo` (usa um gasto já lançado) e `PUT` e `DELETE .../ocorrencias/{data}/pulo`.
+- `GET /recorrentes/sugestoes` sugere recorrentes pelo histórico, sem criar nada. `POST /recorrentes/lote` cria vários de uma vez e pode excluir o grupo planejado de origem; se um falhar, nada muda.
+- `GET /previsao` soma, por mês (12 por padrão, até 24), o realizado, as parcelas, o planejado e os recorrentes, sem contar nada duas vezes.
+- As listagens de gastos trazem `lancadoAutomaticamente`.
+- Um método de pagamento usado por um recorrente não pode ser excluído.
+- Variáveis opcionais: `FUSO_HORARIO` (padrão `America/Sao_Paulo`), que define que dia é hoje para os recorrentes e a previsão, e `LANCAMENTO_AUTOMATICO` (padrão `true`).
+
 ## 2.3.1
 - Refatoração interna, sem mudança no contrato da API nem no banco: erros de negócio com status e código próprios (`NegocioException`), base comum das entidades (`EntidadeBase` e `EntidadeDaConta`), respostas de criação e de erro no `ApiResponsePresenter` e leitura de datas e períodos em `LeitorTemporal`.
 - Removidas as exceções `FaturaExistenteException` e `GastoRealizadoSemDataException` e o campo `recursoId` dos erros, que nunca eram usados.
