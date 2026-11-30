@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.5.0
+- **Antes de publicar:** fazer backup do banco. A migração V16 adiciona `dias_semana` em `gastos_recorrentes` e `grupo_planejamento` em `gastos_recorrentes` e `gastos`, sem alterar os dados que já existem.
+- Recorrentes semanais podem repetir em vários dias da semana, com o campo opcional `diasSemana` (`SEGUNDA` a `DOMINGO`). Com intervalo, todos os dias escolhidos caem na mesma semana, contada a partir da semana do início. Sem `diasSemana`, vale o dia da semana do início. Mudar os dias recomeça a repetição, como já acontecia com a frequência e o intervalo.
+- Campo opcional `grupoPlanejamento` em gastos e recorrentes, para organizar o planejamento. O gasto lançado por um recorrente recebe o grupo dele. Não tem relação com `/grupos-planejados`. Ao atualizar um gasto ou recorrente sem enviar o campo, o grupo é removido.
+- `GET /previsao` também lista os gastos planejados avulsos de cada mês em `planejados`, e os recorrentes trazem a descrição.
+- Correção: a data no nome do arquivo do backup segue `FUSO_HORARIO`.
+
 ## 2.4.0
 - **Antes de publicar:** fazer backup do banco. A migração V15 cria `gastos_recorrentes` e `ocorrencias_recorrentes` e adiciona `lancado_automaticamente` em `gastos`, sem alterar os gastos que já existem.
 - Gastos recorrentes semanais, mensais ou anuais, com intervalo e fim opcional, em `/recorrentes` (listar, buscar, criar, atualizar e excluir). A resposta traz a próxima data, quantas datas estão pendentes e o aumento de preço, quando houver. Excluir um recorrente mantém os gastos já lançados.
