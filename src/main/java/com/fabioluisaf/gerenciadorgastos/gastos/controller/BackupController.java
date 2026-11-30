@@ -1,5 +1,6 @@
 package com.fabioluisaf.gerenciadorgastos.gastos.controller;
 
+import java.time.Clock;
 import java.time.LocalDate;
 
 import org.springframework.http.CacheControl;
@@ -23,11 +24,12 @@ public class BackupController {
 	private static final MediaType ZIP = MediaType.parseMediaType("application/zip");
 
 	private final BackupService service;
+	private final Clock relogio;
 
 	@GetMapping
 	public ResponseEntity<byte[]> baixar() {
 		final var arquivo = ContentDisposition.attachment()
-				.filename("backup-gastos-" + LocalDate.now() + ".zip")
+				.filename("backup-gastos-" + LocalDate.now(relogio) + ".zip")
 				.build();
 
 		return ResponseEntity.ok()
