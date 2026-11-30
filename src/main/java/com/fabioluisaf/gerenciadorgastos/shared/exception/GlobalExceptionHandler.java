@@ -1,6 +1,5 @@
 package com.fabioluisaf.gerenciadorgastos.shared.exception;
 
-import java.time.Instant;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.regex.Pattern;
@@ -45,7 +44,7 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 		final var status = HttpStatus.INTERNAL_SERVER_ERROR;
 
 		return ResponseEntity.status(status)
-				.body(criarResposta(status, "ERRO_INTERNO_DO_SERVIDOR", request.getRequestURI()));
+				.body(presenter.apresentarErro(status, "ERRO_INTERNO_DO_SERVIDOR", request.getRequestURI()));
 	}
 
 	@Override
@@ -104,7 +103,7 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 		}
 
 		return super.handleExceptionInternal(
-				excecao, criarResposta(status, mensagem, obterCaminho(request)), headers, status, request
+				excecao, presenter.apresentarErro(status, mensagem, obterCaminho(request)), headers, status, request
 		);
 	}
 
@@ -112,7 +111,7 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 			Exception excecao, List<ErroValidacao> erros, HttpHeaders headers,
 			HttpStatusCode status, WebRequest request
 	) {
-		final var resposta = criarResposta(status, ERRO_DE_VALIDACAO, obterCaminho(request), erros);
+		final var resposta = presenter.apresentarErro(status, ERRO_DE_VALIDACAO, obterCaminho(request), erros);
 
 		return super.handleExceptionInternal(excecao, resposta, headers, status, request);
 	}
@@ -150,17 +149,5 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 		}
 
 		return null;
-	}
-
-	private ApiResponse<ErroResponse> criarResposta(HttpStatusCode status, String mensagem, String caminho) {
-		return criarResposta(status, mensagem, caminho, List.of());
-	}
-
-	private ApiResponse<ErroResponse> criarResposta(
-			HttpStatusCode status, String mensagem, String caminho, List<ErroValidacao> errosValidacao
-	) {
-		final var erro = new ErroResponse(status.value(), mensagem, caminho, Instant.now(), errosValidacao);
-
-		return presenter.apresentar(erro);
 	}
 }

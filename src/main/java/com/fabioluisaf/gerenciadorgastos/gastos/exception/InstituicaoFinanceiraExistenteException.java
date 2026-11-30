@@ -1,4 +1,12 @@
 package com.fabioluisaf.gerenciadorgastos.gastos.exception;
 
-public class InstituicaoFinanceiraExistenteException extends RuntimeException {
+import org.springframework.http.HttpStatus;
+
+import com.fabioluisaf.gerenciadorgastos.shared.exception.NegocioException;
+
+public class InstituicaoFinanceiraExistenteException extends NegocioException {
+
+	public InstituicaoFinanceiraExistenteException() {
+		super(HttpStatus.CONFLICT, "INSTITUICAO_FINANCEIRA_JA_EXISTE");
+	}
 }

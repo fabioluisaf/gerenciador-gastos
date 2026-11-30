@@ -4,22 +4,18 @@ import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
-import java.util.UUID;
 
 import org.hibernate.annotations.BatchSize;
-import org.hibernate.annotations.TenantId;
+
+import com.fabioluisaf.gerenciadorgastos.contas.model.EntidadeDaConta;
 
 import jakarta.persistence.CollectionTable;
 import jakarta.persistence.Column;
 import jakarta.persistence.ElementCollection;
 import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.OrderColumn;
 import jakarta.persistence.Table;
-import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
@@ -29,16 +25,7 @@ import lombok.Setter;
 @Getter
 @Setter
 @NoArgsConstructor
-public class GrupoPlanejado {
-
-	@Id
-	@GeneratedValue(strategy = GenerationType.UUID)
-	private UUID id;
-
-	@TenantId
-	@Column(name = "dono_id", nullable = false, updatable = false)
-	@Setter(AccessLevel.NONE)
-	private UUID donoId;
+public class GrupoPlanejado extends EntidadeDaConta {
 
 	@Column(nullable = false)
 	private String nome;
@@ -62,23 +49,5 @@ public class GrupoPlanejado {
 		}
 
 		return total;
-	}
-
-	@Override
-	public boolean equals(Object objeto) {
-		if (this == objeto) {
-			return true;
-		}
-		if (!(objeto instanceof GrupoPlanejado outro)) {
-			return false;
-		}
-		final var identificador = getId();
-
-		return identificador != null && identificador.equals(outro.getId());
-	}
-
-	@Override
-	public int hashCode() {
-		return GrupoPlanejado.class.hashCode();
 	}
 }

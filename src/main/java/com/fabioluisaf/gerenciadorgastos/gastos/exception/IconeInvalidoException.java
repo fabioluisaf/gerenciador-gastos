@@ -1,8 +1,12 @@
 package com.fabioluisaf.gerenciadorgastos.gastos.exception;
 
-public class IconeInvalidoException extends RuntimeException {
+import org.springframework.http.HttpStatus;
+
+import com.fabioluisaf.gerenciadorgastos.shared.exception.NegocioException;
+
+public class IconeInvalidoException extends NegocioException {
 
 	public IconeInvalidoException(String codigo) {
-		super(codigo);
+		super(HttpStatus.BAD_REQUEST, codigo);
 	}
 }

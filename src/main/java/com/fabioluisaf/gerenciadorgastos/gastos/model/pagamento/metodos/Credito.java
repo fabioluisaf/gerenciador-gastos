@@ -45,14 +45,4 @@ public class Credito extends MetodoPagamento {
 		}
 		this.diaVencimento = diaVencimento;
 	}
-
-    @Override 
-    public boolean equals(Object objeto) {
-        return super.equals(objeto);
-    }
-
-    @Override 
-    public int hashCode() {
-        return super.hashCode();
-    }
 }

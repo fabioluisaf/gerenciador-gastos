@@ -10,7 +10,6 @@ import java.util.Objects;
 
 import org.springframework.stereotype.Component;
 
-import com.fabioluisaf.gerenciadorgastos.gastos.exception.PagamentoInvalidoException;
 import com.fabioluisaf.gerenciadorgastos.gastos.exception.ValoresParcelasInvalidosException;
 import com.fabioluisaf.gerenciadorgastos.gastos.model.CompraParcelada;
 import com.fabioluisaf.gerenciadorgastos.gastos.model.Gasto;
@@ -104,17 +103,5 @@ public class ParcelamentoComponent {
 		for (final var parcela : compra.getParcelas()) {
 			parcela.setValor(valores.get(parcela.getNumeroParcela() - 1));
 		}
-	}
-
-	public YearMonth resolverPeriodoInicial(
-			MetodoPagamento metodo, LocalDate dataCompra, YearMonth periodoSelecionado) {
-				
-		final var periodo = periodoSelecionado != null
-				? periodoSelecionado
-				: faturaService.sugerirPeriodo(metodo, dataCompra);
-		if (periodo == null) {
-			throw new PagamentoInvalidoException("FATURA_OBRIGATORIA_SEM_DATA_DA_COMPRA");
-		}
-		return periodo;
 	}
 }

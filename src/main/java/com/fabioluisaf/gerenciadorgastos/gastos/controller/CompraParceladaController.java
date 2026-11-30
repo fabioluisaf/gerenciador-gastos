@@ -11,7 +11,6 @@ import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
-import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 import com.fabioluisaf.gerenciadorgastos.gastos.dto.request.atualizacao.AtualizarCompraParceladaBody;
 import com.fabioluisaf.gerenciadorgastos.gastos.dto.request.criacao.CriarCompraParceladaBody;
@@ -36,12 +35,8 @@ public class CompraParceladaController {
 			@Valid @RequestBody CriarCompraParceladaBody request) {
 
 		final var compra = service.criar(request);
-		final var localizacao = ServletUriComponentsBuilder.fromCurrentRequestUri()
-				.path("/{id}")
-				.buildAndExpand(compra.getId())
-				.toUri();
 
-		return ResponseEntity.created(localizacao).body(presenter.apresentar(CompraParceladaResponse.from(compra)));
+		return presenter.apresentarCriado(compra.getId(), CompraParceladaResponse.from(compra));
 	}
 
 	@GetMapping("/{id}")

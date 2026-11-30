@@ -2,7 +2,6 @@ package com.fabioluisaf.gerenciadorgastos.gastos.service;
 
 import java.util.UUID;
 
-import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.validation.annotation.Validated;
@@ -20,12 +19,13 @@ import lombok.RequiredArgsConstructor;
 @Service
 @Validated
 @RequiredArgsConstructor
+@Transactional(readOnly = true)
 public class CompraParceladaService {
 
 	private final CompraParceladaRepository compraParceladaRepository;
 	private final MetodoPagamentoService metodoPagamentoService;
 	private final ParcelamentoComponent parcelamentoComponent;
-	private final ObjectProvider<CompraParceladaService> self;
+	private final FaturaService faturaService;
 
 	@Transactional
 	public CompraParcelada criar(@NotNull @Valid CriarCompraParceladaBody request) {
@@ -35,9 +35,7 @@ public class CompraParceladaService {
 		final var metodo = metodoPagamentoService.buscarCreditoPorId(
 				request.metodoPagamentoId(), "COMPRA_PARCELADA_EXIGE_CREDITO"
 		);
-		final var periodoInicial = parcelamentoComponent.resolverPeriodoInicial(
-				metodo, request.data(), request.faturaPeriodo()
-		);
+		final var periodoInicial = faturaService.resolverPeriodo(metodo, request.data(), request.faturaPeriodo());
 		final var faturas = parcelamentoComponent.obterFaturas(
 				metodo, periodoInicial, request.quantidadeParcelas()
 		);
@@ -59,11 +57,9 @@ public class CompraParceladaService {
 		final var metodo = metodoPagamentoService.buscarCreditoPorId(
 				request.metodoPagamentoId(), "COMPRA_PARCELADA_EXIGE_CREDITO"
 		);
-		final var periodoInicial = parcelamentoComponent.resolverPeriodoInicial(
-				metodo, request.data(), request.faturaPeriodo()
-		);
+		final var periodoInicial = faturaService.resolverPeriodo(metodo, request.data(), request.faturaPeriodo());
 
-		final var compra = self.getObject().buscarPorId(id);
+		final var compra = buscarPorId(id);
 		final var parcelas = compra.getParcelas();
 		final var recriar = compra.getValorTotal().compareTo(request.valorTotal()) != 0
 				|| parcelas.size() != request.quantidadeParcelas();
@@ -95,10 +91,9 @@ public class CompraParceladaService {
 
 	@Transactional
 	public void excluir(UUID id) {
-		compraParceladaRepository.delete(self.getObject().buscarPorId(id));
+		compraParceladaRepository.delete(buscarPorId(id));
 	}
 
-	@Transactional(readOnly = true)
 	public CompraParcelada buscarPorId(UUID id) {
 		return compraParceladaRepository
             .findById(id)

@@ -1,8 +1,12 @@
 package com.fabioluisaf.gerenciadorgastos.gastos.exception;
 
-public class ParcelaOperacaoInvalidaException extends RuntimeException {
+import org.springframework.http.HttpStatus;
+
+import com.fabioluisaf.gerenciadorgastos.shared.exception.NegocioException;
+
+public class ParcelaOperacaoInvalidaException extends NegocioException {
 
 	public ParcelaOperacaoInvalidaException() {
-		super("PARCELA_DEVE_SER_ALTERADA_PELA_COMPRA");
+		super(HttpStatus.CONFLICT, "PARCELA_DEVE_SER_ALTERADA_PELA_COMPRA");
 	}
 }

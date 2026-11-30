@@ -94,14 +94,7 @@ public class GastoService {
 			return;
 		}
 
-		final var periodo = faturaPeriodo != null
-				? faturaPeriodo
-				: faturaService.sugerirPeriodo(metodo, data);
-
-		if (periodo == null) {
-			throw new PagamentoInvalidoException("FATURA_OBRIGATORIA_SEM_DATA_DA_COMPRA");
-		}
-
+		final var periodo = faturaService.resolverPeriodo(metodo, data, faturaPeriodo);
 		gasto.setFatura(faturaService.obterOuCriar(metodoPagamentoId, periodo));
 	}
 }

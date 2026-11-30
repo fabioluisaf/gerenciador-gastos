@@ -59,7 +59,7 @@ public class FaturaService {
 			return fatura.get();
 		}
 
-		return criar(metodo, dataFechamento(periodo, metodo.getDiaFechamento()));
+		return criar(metodo, diaNoPeriodo(periodo, metodo.getDiaFechamento()));
 	}
 
 	public YearMonth sugerirPeriodo(MetodoPagamento metodo, LocalDate dataCompra) {
@@ -68,11 +68,21 @@ public class FaturaService {
 		}
 
 		final var periodo = YearMonth.from(dataCompra);
-		final var fechamentoDoMes = dataFechamento(periodo, metodo.getDiaFechamento());
+		final var fechamentoDoMes = diaNoPeriodo(periodo, metodo.getDiaFechamento());
 
 		return dataCompra.isBefore(fechamentoDoMes)
 				? periodo
 				: periodo.plusMonths(1);
+	}
+
+	public YearMonth resolverPeriodo(MetodoPagamento metodo, LocalDate dataCompra, YearMonth periodoSelecionado) {
+		final var periodo = periodoSelecionado != null ? periodoSelecionado : sugerirPeriodo(metodo, dataCompra);
+
+		if (periodo == null) {
+			throw new PagamentoInvalidoException("FATURA_OBRIGATORIA_SEM_DATA_DA_COMPRA");
+		}
+
+		return periodo;
 	}
 
 	private Fatura criar(MetodoPagamento metodo, LocalDate dataFechamento) {
@@ -84,17 +94,14 @@ public class FaturaService {
 		return faturaRepository.save(fatura);
 	}
 
-	private LocalDate dataFechamento(YearMonth periodo, int diaFechamento) {
-		return periodo.atDay(Math.min(diaFechamento, periodo.lengthOfMonth()));
+	private static LocalDate diaNoPeriodo(YearMonth periodo, int dia) {
+		return periodo.atDay(Math.min(dia, periodo.lengthOfMonth()));
 	}
 
-	private LocalDate dataVencimento(LocalDate fechamento, int diaVencimento) {
+	private static LocalDate dataVencimento(LocalDate fechamento, int diaVencimento) {
 		final var periodo = YearMonth.from(fechamento);
-		final var vencimento = periodo.atDay(Math.min(diaVencimento, periodo.lengthOfMonth()));
-		if (vencimento.isAfter(fechamento)) {
-			return vencimento;
-		}
-		final var proximoPeriodo = periodo.plusMonths(1);
-		return proximoPeriodo.atDay(Math.min(diaVencimento, proximoPeriodo.lengthOfMonth()));
+		final var vencimento = diaNoPeriodo(periodo, diaVencimento);
+
+		return vencimento.isAfter(fechamento) ? vencimento : diaNoPeriodo(periodo.plusMonths(1), diaVencimento);
 	}
 }

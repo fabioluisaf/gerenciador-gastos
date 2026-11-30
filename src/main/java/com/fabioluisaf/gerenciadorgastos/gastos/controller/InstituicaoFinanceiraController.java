@@ -21,7 +21,6 @@ import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.context.request.WebRequest;
-import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 import com.fabioluisaf.gerenciadorgastos.gastos.dto.request.atualizacao.AtualizarInstituicaoFinanceiraBody;
 import com.fabioluisaf.gerenciadorgastos.gastos.dto.request.criacao.CriarInstituicaoFinanceiraBody;
@@ -47,13 +46,8 @@ public class InstituicaoFinanceiraController {
 			@Valid @ModelAttribute CriarInstituicaoFinanceiraBody request) {
 
 		final var instituicao = service.criar(request);
-		final var localizacao = ServletUriComponentsBuilder.fromCurrentRequestUri()
-				.path("/{id}")
-				.buildAndExpand(instituicao.getId())
-				.toUri();
 
-		return ResponseEntity.created(localizacao)
-				.body(presenter.apresentar(InstituicaoFinanceiraResponse.from(instituicao)));
+		return presenter.apresentarCriado(instituicao.getId(), InstituicaoFinanceiraResponse.from(instituicao));
 	}
 
 	@GetMapping

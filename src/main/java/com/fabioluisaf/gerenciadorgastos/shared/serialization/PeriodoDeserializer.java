@@ -1,11 +1,8 @@
 package com.fabioluisaf.gerenciadorgastos.shared.serialization;
 
 import java.time.YearMonth;
-import java.time.format.DateTimeFormatter;
-import java.time.format.DateTimeParseException;
-import java.time.format.ResolverStyle;
 import java.util.Arrays;
-import java.util.List;
+import java.util.Optional;
 
 import com.fabioluisaf.gerenciadorgastos.shared.constantes.FormatoPeriodo;
 
@@ -16,26 +13,15 @@ import tools.jackson.databind.ValueDeserializer;
 
 public class PeriodoDeserializer extends ValueDeserializer<YearMonth> {
 
-	private static final List<DateTimeFormatter> FORMATOS = Arrays.stream(FormatoPeriodo.values())
-			.map(formato -> DateTimeFormatter.ofPattern(formato.getFormato()).withResolverStyle(ResolverStyle.STRICT))
-			.toList();
+	private static final LeitorTemporal<YearMonth> LEITOR = new LeitorTemporal<>(
+			Arrays.stream(FormatoPeriodo.values()).map(formato -> formato.getFormato()), YearMonth::from);
 
 	@Override
 	public YearMonth deserialize(JsonParser parser, DeserializationContext context) {
-		if (!parser.hasToken(JsonToken.VALUE_STRING)) {
-			return context.reportInputMismatch(YearMonth.class, "PERIODO_FATURA_INVALIDO");
-		}
+		final var lido = parser.hasToken(JsonToken.VALUE_STRING)
+				? LEITOR.ler(parser.getString())
+				: Optional.<YearMonth>empty();
 
-		final var valor = parser.getString();
-
-		for (final var formato : FORMATOS) {
-			try {
-				return YearMonth.parse(valor, formato);
-			} catch (DateTimeParseException _) {
-				// Try the next supported format before reporting invalid input.
-			}
-		}
-        
-		return context.reportInputMismatch(YearMonth.class, "PERIODO_FATURA_INVALIDO");
+		return lido.isPresent() ? lido.get() : context.reportInputMismatch(YearMonth.class, "PERIODO_FATURA_INVALIDO");
 	}
 }

@@ -1,11 +1,8 @@
 package com.fabioluisaf.gerenciadorgastos.shared.serialization;
 
 import java.time.LocalDate;
-import java.time.format.DateTimeFormatter;
-import java.time.format.DateTimeParseException;
-import java.time.format.ResolverStyle;
 import java.util.Arrays;
-import java.util.List;
+import java.util.Optional;
 
 import com.fabioluisaf.gerenciadorgastos.shared.constantes.FormatoData;
 
@@ -16,26 +13,15 @@ import tools.jackson.databind.ValueDeserializer;
 
 public class DataDeserializer extends ValueDeserializer<LocalDate> {
 
-	private static final List<DateTimeFormatter> FORMATOS = Arrays.stream(FormatoData.values())
-			.map(formato -> DateTimeFormatter.ofPattern(formato.getFormato()).withResolverStyle(ResolverStyle.STRICT))
-			.toList();
+	private static final LeitorTemporal<LocalDate> LEITOR = new LeitorTemporal<>(
+			Arrays.stream(FormatoData.values()).map(formato -> formato.getFormato()), LocalDate::from);
 
 	@Override
 	public LocalDate deserialize(JsonParser parser, DeserializationContext context) {
-		if (!parser.hasToken(JsonToken.VALUE_STRING)) {
-			return context.reportInputMismatch(LocalDate.class, "DATA_INVALIDA");
-		}
+		final var lido = parser.hasToken(JsonToken.VALUE_STRING)
+				? LEITOR.ler(parser.getString())
+				: Optional.<LocalDate>empty();
 
-		final var valor = parser.getString();
-
-		for (final var formato : FORMATOS) {
-			try {
-				return LocalDate.parse(valor, formato);
-			} catch (DateTimeParseException _) {
-				// Try the next supported format before reporting invalid input.
-			}
-		}
-        
-		return context.reportInputMismatch(LocalDate.class, "DATA_INVALIDA");
+		return lido.isPresent() ? lido.get() : context.reportInputMismatch(LocalDate.class, "DATA_INVALIDA");
 	}
 }

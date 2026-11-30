@@ -14,7 +14,6 @@ import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
-import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 import com.fabioluisaf.gerenciadorgastos.gastos.dto.request.atualizacao.AtualizarMetodoPagamentoBody;
 import com.fabioluisaf.gerenciadorgastos.gastos.dto.request.criacao.CriarMetodoPagamentoBody;
@@ -40,13 +39,8 @@ public class MetodoPagamentoController {
 			@Valid @RequestBody CriarMetodoPagamentoBody request) {
 
 		final var metodo = service.criar(request);
-		final var localizacao = ServletUriComponentsBuilder.fromCurrentRequestUri()
-				.path("/{id}")
-				.buildAndExpand(metodo.getId())
-				.toUri();
 
-		return ResponseEntity.created(localizacao)
-				.body(presenter.apresentar(MetodoPagamentoResponse.from(metodo)));
+		return presenter.apresentarCriado(metodo.getId(), MetodoPagamentoResponse.from(metodo));
 	}
 
 	@GetMapping

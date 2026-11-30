@@ -1,7 +1,6 @@
 package com.fabioluisaf.gerenciadorgastos.contas.acesso;
 
 import java.io.IOException;
-import java.time.Instant;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
@@ -15,7 +14,6 @@ import com.fabioluisaf.gerenciadorgastos.contas.identidade.IdentidadeProperties;
 import com.fabioluisaf.gerenciadorgastos.contas.identidade.ProvedorIdentidade;
 import com.fabioluisaf.gerenciadorgastos.contas.service.CompartilhamentoService;
 import com.fabioluisaf.gerenciadorgastos.contas.service.UsuarioService;
-import com.fabioluisaf.gerenciadorgastos.shared.dto.ErroResponse;
 import com.fabioluisaf.gerenciadorgastos.shared.presentation.ApiResponsePresenter;
 
 import jakarta.servlet.FilterChain;
@@ -94,10 +92,9 @@ public class ContaFilter extends OncePerRequestFilter {
 
 	private void responderErro(HttpServletRequest request, HttpServletResponse response, HttpStatus status,
 			String mensagem) throws IOException {
-		final var erro = new ErroResponse(status.value(), mensagem, request.getRequestURI(), Instant.now(), List.of());
 		response.setStatus(status.value());
 		response.setContentType(MediaType.APPLICATION_JSON_VALUE);
 		response.setCharacterEncoding("UTF-8");
-		mapper.writeValue(response.getOutputStream(), presenter.apresentar(erro));
+		mapper.writeValue(response.getOutputStream(), presenter.apresentarErro(status, mensagem, request.getRequestURI()));
 	}
 }

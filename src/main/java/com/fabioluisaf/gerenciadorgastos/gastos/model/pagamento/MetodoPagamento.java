@@ -1,9 +1,6 @@
 package com.fabioluisaf.gerenciadorgastos.gastos.model.pagamento;
 
-import java.util.UUID;
-
-import org.hibernate.annotations.TenantId;
-
+import com.fabioluisaf.gerenciadorgastos.contas.model.EntidadeDaConta;
 import com.fabioluisaf.gerenciadorgastos.gastos.exception.PagamentoInvalidoException;
 import com.fabioluisaf.gerenciadorgastos.gastos.model.pagamento.metodos.Boleto;
 import com.fabioluisaf.gerenciadorgastos.gastos.model.pagamento.metodos.Credito;
@@ -18,9 +15,6 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
 import jakarta.persistence.FetchType;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
 import jakarta.persistence.Inheritance;
 import jakarta.persistence.InheritanceType;
 import jakarta.persistence.JoinColumn;
@@ -37,17 +31,7 @@ import lombok.Setter;
 @DiscriminatorColumn(name = "tipo")
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
-public abstract class MetodoPagamento {
-
-	@Id
-	@GeneratedValue(strategy = GenerationType.UUID)
-	@Setter
-	private UUID id;
-
-	@TenantId
-	@Column(name = "dono_id", nullable = false, updatable = false)
-	@Setter(AccessLevel.NONE)
-	private UUID donoId;
+public abstract class MetodoPagamento extends EntidadeDaConta {
 
 	@Column(nullable = false, insertable = false, updatable = false)
 	@Enumerated(EnumType.STRING)
@@ -106,23 +90,5 @@ public abstract class MetodoPagamento {
 		if (diaVencimento != null) {
 			throw new PagamentoInvalidoException("DIA_VENCIMENTO_PERMITIDO_APENAS_PARA_CREDITO");
 		}
-	}
-
-	@Override
-	public boolean equals(Object objeto) {
-		if (this == objeto) {
-			return true;
-		}
-		if (!(objeto instanceof MetodoPagamento outro)) {
-			return false;
-		}
-		final var identificador = getId();
-
-		return identificador != null && identificador.equals(outro.getId());
-	}
-
-	@Override
-	public int hashCode() {
-		return MetodoPagamento.class.hashCode();
 	}
 }

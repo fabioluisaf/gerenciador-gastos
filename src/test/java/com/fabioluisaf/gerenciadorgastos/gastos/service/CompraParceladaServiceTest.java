@@ -22,7 +22,6 @@ import java.util.UUID;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.springframework.beans.factory.support.StaticListableBeanFactory;
 
 import com.fabioluisaf.gerenciadorgastos.gastos.dto.request.atualizacao.AtualizarCompraParceladaBody;
 import com.fabioluisaf.gerenciadorgastos.gastos.dto.request.criacao.CriarCompraParceladaBody;
@@ -67,10 +66,8 @@ class CompraParceladaServiceTest {
 				.thenReturn(Optional.of(metodoPagamento));
 		when(faturaRepository.save(any())).thenAnswer(invocacao -> invocacao.getArgument(0));
 		final var faturaService = new FaturaService(faturaRepository, metodoPagamentoService);
-		final var beans = new StaticListableBeanFactory();
 		service = new CompraParceladaService(repository, metodoPagamentoService,
-				new ParcelamentoComponent(faturaService), beans.getBeanProvider(CompraParceladaService.class));
-		beans.addBean("compraParceladaService", service);
+				new ParcelamentoComponent(faturaService), faturaService);
 		when(repository.save(any(CompraParcelada.class))).thenAnswer(invocacao -> invocacao.getArgument(0));
 		when(repository.saveAndFlush(any(CompraParcelada.class))).thenAnswer(invocacao -> invocacao.getArgument(0));
 		compra = service.criar(new CriarCompraParceladaBody(

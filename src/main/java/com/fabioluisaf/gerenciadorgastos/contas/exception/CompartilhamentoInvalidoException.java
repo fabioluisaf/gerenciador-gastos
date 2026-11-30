@@ -1,8 +1,12 @@
 package com.fabioluisaf.gerenciadorgastos.contas.exception;
 
-public class CompartilhamentoInvalidoException extends RuntimeException {
+import org.springframework.http.HttpStatus;
+
+import com.fabioluisaf.gerenciadorgastos.shared.exception.NegocioException;
+
+public class CompartilhamentoInvalidoException extends NegocioException {
 
 	public CompartilhamentoInvalidoException(String codigo) {
-		super(codigo);
+		super(HttpStatus.BAD_REQUEST, codigo);
 	}
 }

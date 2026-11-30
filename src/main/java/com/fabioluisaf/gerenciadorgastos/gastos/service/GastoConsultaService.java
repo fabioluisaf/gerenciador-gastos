@@ -32,15 +32,16 @@ public class GastoConsultaService {
 	private final GastoRepository gastoRepository;
 
 	public List<PeriodoComGastosResponse> listarPeriodosRealizados(FiltrarPeriodosUrlParams filtros) {
-		return gastoRepository.listarPeriodosRealizados(
-				FiltroGastos.porMetodosECategorias(filtros.metodoPagamentoId(), filtros.categoria())
-						.comNome(filtros.nome()));
+		return gastoRepository.listarPeriodosRealizados(filtroDePeriodos(filtros));
 	}
 
 	public List<PeriodoComGastosResponse> listarPeriodosPlanejados(FiltrarPeriodosUrlParams filtros) {
-		return gastoRepository.listarPeriodosPlanejados(
-				FiltroGastos.porMetodosECategorias(filtros.metodoPagamentoId(), filtros.categoria())
-						.comNome(filtros.nome()));
+		return gastoRepository.listarPeriodosPlanejados(filtroDePeriodos(filtros));
+	}
+
+	private static FiltroGastos filtroDePeriodos(FiltrarPeriodosUrlParams filtros) {
+		return FiltroGastos.porMetodosECategorias(filtros.metodoPagamentoId(), filtros.categoria())
+				.comNome(filtros.nome());
 	}
 
 	public Page<Gasto> listarRealizados(FiltrarGastosUrlParams filtros, Pageable pageable) {

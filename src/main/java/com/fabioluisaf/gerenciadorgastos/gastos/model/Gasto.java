@@ -2,10 +2,8 @@ package com.fabioluisaf.gerenciadorgastos.gastos.model;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
-import java.util.UUID;
 
-import org.hibernate.annotations.TenantId;
-
+import com.fabioluisaf.gerenciadorgastos.contas.model.EntidadeDaConta;
 import com.fabioluisaf.gerenciadorgastos.gastos.model.pagamento.TipoMetodoPagamento;
 import com.fabioluisaf.gerenciadorgastos.gastos.model.pagamento.MetodoPagamento;
 import com.fabioluisaf.gerenciadorgastos.gastos.model.pagamento.Fatura;
@@ -15,15 +13,11 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
 import jakarta.persistence.FetchType;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.PrePersist;
 import jakarta.persistence.PreUpdate;
 import jakarta.persistence.Table;
-import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
@@ -33,16 +27,7 @@ import lombok.Setter;
 @Getter
 @Setter
 @NoArgsConstructor
-public class Gasto {
-
-	@Id
-	@GeneratedValue(strategy = GenerationType.UUID)
-	private UUID id;
-
-	@TenantId
-	@Column(name = "dono_id", nullable = false, updatable = false)
-	@Setter(AccessLevel.NONE)
-	private UUID donoId;
+public class Gasto extends EntidadeDaConta {
 
 	@Column
 	private LocalDate data;
@@ -85,23 +70,5 @@ public class Gasto {
 	@PreUpdate
 	void definirTipoMetodoPagamento() {
 		tipoMetodoPagamento = metodoPagamento.getTipo();
-	}
-
-	@Override
-	public boolean equals(Object objeto) {
-		if (this == objeto) {
-			return true;
-		}
-		if (!(objeto instanceof Gasto outro)) {
-			return false;
-		}
-		final var identificador = getId();
-
-		return identificador != null && identificador.equals(outro.getId());
-	}
-
-	@Override
-	public int hashCode() {
-		return Gasto.class.hashCode();
 	}
 }

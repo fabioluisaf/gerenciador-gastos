@@ -1,8 +1,12 @@
 package com.fabioluisaf.gerenciadorgastos.gastos.exception;
 
-public class ValoresParcelasInvalidosException extends RuntimeException {
+import org.springframework.http.HttpStatus;
 
-	public ValoresParcelasInvalidosException(String mensagem) {
-		super(mensagem);
+import com.fabioluisaf.gerenciadorgastos.shared.exception.NegocioException;
+
+public class ValoresParcelasInvalidosException extends NegocioException {
+
+	public ValoresParcelasInvalidosException(String codigo) {
+		super(HttpStatus.BAD_REQUEST, codigo);
 	}
 }

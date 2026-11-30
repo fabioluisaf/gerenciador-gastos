@@ -15,7 +15,6 @@ import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
-import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 import com.fabioluisaf.gerenciadorgastos.gastos.dto.request.criacao.AplicarGrupoPlanejadoBody;
 import com.fabioluisaf.gerenciadorgastos.gastos.dto.request.criacao.SalvarGrupoPlanejadoBody;
@@ -41,12 +40,8 @@ public class GrupoPlanejadoController {
 			@Valid @RequestBody SalvarGrupoPlanejadoBody request) {
 
 		final var grupo = service.criar(request);
-		final var localizacao = ServletUriComponentsBuilder.fromCurrentRequestUri()
-				.path("/{id}")
-				.buildAndExpand(grupo.getId())
-				.toUri();
 
-		return ResponseEntity.created(localizacao).body(presenter.apresentar(GrupoPlanejadoResponse.from(grupo)));
+		return presenter.apresentarCriado(grupo.getId(), GrupoPlanejadoResponse.from(grupo));
 	}
 
 	@GetMapping
