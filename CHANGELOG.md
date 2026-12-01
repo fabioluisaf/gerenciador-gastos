@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.6.0
+- **Antes de publicar:** fazer backup do banco. A migração V17 adiciona `pulada` em `ocorrencias_recorrentes`. As ocorrências sem gasto que já existem continuam puladas.
+- Uma data de recorrente só é pulada com `PUT .../ocorrencias/{data}/pulo`. Apagar o gasto lançado deixa a data pendente de novo, e ela não é lançada automaticamente outra vez. Ela pode ser lançada, vinculada ou pulada.
+- `GET /recorrentes/pendentes` traz `lancamentoAutomatico` em cada data, que indica se ela ainda será lançada sozinha.
+- `GET /previsao/{periodo}` (AAAA-MM, do mês atual até 23 meses à frente) lista os gastos do mês, com a parcela daquele mês nas compras parceladas, e os recorrentes previstos. Usa a mesma regra dos totais de `GET /previsao`.
+
 ## 2.5.0
 - **Antes de publicar:** fazer backup do banco. A migração V16 adiciona `dias_semana` em `gastos_recorrentes` e `grupo_planejamento` em `gastos_recorrentes` e `gastos`, sem alterar os dados que já existem.
 - Recorrentes semanais podem repetir em vários dias da semana, com o campo opcional `diasSemana` (`SEGUNDA` a `DOMINGO`). Com intervalo, todos os dias escolhidos caem na mesma semana, contada a partir da semana do início. Sem `diasSemana`, vale o dia da semana do início. Mudar os dias recomeça a repetição, como já acontecia com a frequência e o intervalo.
