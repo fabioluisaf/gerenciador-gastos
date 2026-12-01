@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.7.0
+- `GET /faturas/cartao/{id}` traz `valorPlanejado` em cada fatura: a soma dos gastos ainda não realizados, incluindo a parcela de cada mês das compras planejadas. `valorTotal` continua sendo só o realizado. Sem mudança no banco.
+- Limpeza interna nos testes: imports organizados e supressões desnecessárias removidas.
+
 ## 2.6.0
 - **Antes de publicar:** fazer backup do banco. A migração V17 adiciona `pulada` em `ocorrencias_recorrentes`. As ocorrências sem gasto que já existem continuam puladas.
 - Uma data de recorrente só é pulada com `PUT .../ocorrencias/{data}/pulo`. Apagar o gasto lançado deixa a data pendente de novo, e ela não é lançada automaticamente outra vez. Ela pode ser lançada, vinculada ou pulada.
