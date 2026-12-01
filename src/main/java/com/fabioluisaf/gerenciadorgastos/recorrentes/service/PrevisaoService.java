@@ -19,6 +19,7 @@ import com.fabioluisaf.gerenciadorgastos.gastos.service.FaturaService;
 import com.fabioluisaf.gerenciadorgastos.recorrentes.dto.PrevisaoMensalResponse;
 import com.fabioluisaf.gerenciadorgastos.recorrentes.dto.PrevisaoMensalResponse.ItemPlanejado;
 import com.fabioluisaf.gerenciadorgastos.recorrentes.dto.PrevisaoMensalResponse.ItemRecorrente;
+import com.fabioluisaf.gerenciadorgastos.recorrentes.exception.RecorrenteInvalidoException;
 
 import lombok.RequiredArgsConstructor;
 
@@ -27,6 +28,7 @@ import lombok.RequiredArgsConstructor;
 @Transactional(readOnly = true)
 public class PrevisaoService {
 
+	private static final int MESES_MAXIMOS = 24;
 	private static final int MESES_ATE_O_VENCIMENTO = 3;
 
 	private final GastoRepository gastoRepository;
@@ -35,20 +37,43 @@ public class PrevisaoService {
 	private final Clock relogio;
 
 	public List<PrevisaoMensalResponse> prever(int meses) {
+		if (meses < 1 || meses > MESES_MAXIMOS) {
+			throw new RecorrenteInvalidoException("INTERVALO_INVALIDO");
+		}
+
 		final var primeiro = YearMonth.now(relogio);
 		final var ultimo = primeiro.plusMonths(meses - 1L);
 		final var gastos = gastoRepository.listarNoIntervalo(primeiro.atDay(1), ultimo.atEndOfMonth());
-		final var vencimentos = faturaService.calcularVencimentos();
-		final var recorrentes = recorrenteService
-				.listarPendentes(primeiro.minusMonths(MESES_ATE_O_VENCIMENTO).atDay(1), ultimo.atEndOfMonth())
-				.stream()
-				.map(pendente -> new RecorrentePrevisto(pendente, YearMonth.from(
-						vencimentos.dataReferencia(pendente.recorrente().getMetodoPagamento(), pendente.data()))))
-				.toList();
+		final var recorrentes = listarRecorrentes(primeiro, ultimo);
 
 		return IntStream.range(0, meses)
 				.mapToObj(primeiro::plusMonths)
 				.map(periodo -> resumir(periodo, gastos, recorrentes))
+				.toList();
+	}
+
+	public PrevisaoDetalhada detalhar(YearMonth periodo) {
+		final var atual = YearMonth.now(relogio);
+		if (periodo.isBefore(atual) || !periodo.isBefore(atual.plusMonths(MESES_MAXIMOS))) {
+			throw new RecorrenteInvalidoException("INTERVALO_INVALIDO");
+		}
+
+		return new PrevisaoDetalhada(
+				gastoRepository.listarNoIntervalo(periodo.atDay(1), periodo.atEndOfMonth()),
+				listarRecorrentes(periodo, periodo).stream()
+						.filter(previsto -> previsto.periodo().equals(periodo))
+						.map(RecorrentePrevisto::pendente)
+						.toList());
+	}
+
+	private List<RecorrentePrevisto> listarRecorrentes(YearMonth primeiro, YearMonth ultimo) {
+		final var vencimentos = faturaService.calcularVencimentos();
+
+		return recorrenteService
+				.listarPendentes(primeiro.minusMonths(MESES_ATE_O_VENCIMENTO).atDay(1), ultimo.atEndOfMonth())
+				.stream()
+				.map(pendente -> new RecorrentePrevisto(pendente, YearMonth.from(
+						vencimentos.dataReferencia(pendente.recorrente().getMetodoPagamento(), pendente.data()))))
 				.toList();
 	}
 

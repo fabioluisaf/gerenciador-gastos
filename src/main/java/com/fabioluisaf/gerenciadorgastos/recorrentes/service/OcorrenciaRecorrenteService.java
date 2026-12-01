@@ -34,16 +34,18 @@ public class OcorrenciaRecorrenteService {
 	private final Clock relogio;
 
 	public Gasto lancar(UUID recorrenteId, LocalDate data, LancarOcorrenciaBody request) {
-		final var recorrente = bloquearPendente(recorrenteId, data);
-		final var gasto = criarGasto(recorrente, request.valor(), request.data());
-		ocorrenciaRepository.save(OcorrenciaRecorrente.lancada(recorrente, data, gasto));
+		final var ocorrencia = bloquearPendente(recorrenteId, data);
+		final var gasto = criarGasto(ocorrencia.getRecorrente(), request.valor(), request.data());
+		ocorrencia.lancar(gasto);
+		ocorrenciaRepository.save(ocorrencia);
 
 		return gasto;
 	}
 
 	public void pular(UUID recorrenteId, LocalDate data) {
-		final var recorrente = bloquearPendente(recorrenteId, data);
-		ocorrenciaRepository.save(OcorrenciaRecorrente.pulada(recorrente, data));
+		final var ocorrencia = bloquearPendente(recorrenteId, data);
+		ocorrencia.pular();
+		ocorrenciaRepository.save(ocorrencia);
 	}
 
 	public void desfazerPulo(UUID recorrenteId, LocalDate data) {
@@ -70,9 +72,10 @@ public class OcorrenciaRecorrenteService {
 		if (ocorrenciaRepository.existsByGastoId(gastoId)) {
 			throw new OcorrenciaResolvidaException("GASTO_JA_VINCULADO");
 		}
-		validarNaoResolvida(recorrenteId, data);
 
-		ocorrenciaRepository.save(OcorrenciaRecorrente.lancada(recorrente, data, gasto));
+		final var ocorrencia = buscarNaoResolvida(recorrente, data);
+		ocorrencia.lancar(gasto);
+		ocorrenciaRepository.save(ocorrencia);
 	}
 
 	public void lancarAutomaticas(UUID recorrenteId) {
@@ -83,15 +86,17 @@ public class OcorrenciaRecorrenteService {
 		if (!recorrente.isLancamentoAutomatico()) {
 			return;
 		}
-		final var resolvidas = ocorrenciaRepository.listarPorRecorrente(recorrente.getId()).stream()
+		final var registradas = ocorrenciaRepository.listarPorRecorrente(recorrente.getId()).stream()
 				.map(OcorrenciaRecorrente::getData)
 				.collect(Collectors.toSet());
 
 		for (final var data : recorrente.datasEntre(recorrente.getAutomaticoDesde(), hoje)) {
-			if (!resolvidas.contains(data)) {
+			if (!registradas.contains(data)) {
 				final var gasto = criarGasto(recorrente, recorrente.getValor(), data);
 				gasto.setLancadoAutomaticamente(true);
-				ocorrenciaRepository.save(OcorrenciaRecorrente.lancada(recorrente, data, gasto));
+				final var ocorrencia = new OcorrenciaRecorrente(recorrente, data);
+				ocorrencia.lancar(gasto);
+				ocorrenciaRepository.save(ocorrencia);
 			}
 		}
 	}
@@ -103,20 +108,23 @@ public class OcorrenciaRecorrenteService {
 				recorrente.getGrupoPlanejamento()));
 	}
 
-	private GastoRecorrente bloquearPendente(UUID recorrenteId, LocalDate data) {
+	private OcorrenciaRecorrente bloquearPendente(UUID recorrenteId, LocalDate data) {
 		final var recorrente = bloquear(recorrenteId);
 		if (!recorrente.aconteceEm(data)) {
 			throw new RecorrenteInvalidoException("DATA_FORA_DA_RECORRENCIA");
 		}
-		validarNaoResolvida(recorrenteId, data);
 
-		return recorrente;
+		return buscarNaoResolvida(recorrente, data);
 	}
 
-	private void validarNaoResolvida(UUID recorrenteId, LocalDate data) {
-		if (ocorrenciaRepository.findByRecorrenteIdAndData(recorrenteId, data).isPresent()) {
+	private OcorrenciaRecorrente buscarNaoResolvida(GastoRecorrente recorrente, LocalDate data) {
+		final var ocorrencia = ocorrenciaRepository.findByRecorrenteIdAndData(recorrente.getId(), data)
+				.orElseGet(() -> new OcorrenciaRecorrente(recorrente, data));
+		if (ocorrencia.isResolvida()) {
 			throw new OcorrenciaResolvidaException("OCORRENCIA_JA_RESOLVIDA");
 		}
+
+		return ocorrencia;
 	}
 
 	private GastoRecorrente bloquear(UUID id) {

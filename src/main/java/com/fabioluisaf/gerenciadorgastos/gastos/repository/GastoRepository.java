@@ -89,7 +89,14 @@ public interface GastoRepository
     """)
 	List<UsoCategoriaResponse> contarGastosPorCategoria();
 
-	@Query("select g from Gasto g left join fetch g.fatura f where " + CONDICAO_INTERVALO)
+	@Query("""
+        select g from Gasto g
+        left join fetch g.fatura f
+        left join fetch g.compraParcelada
+        join fetch g.metodoPagamento m
+        join fetch m.instituicaoFinanceira
+        where
+        """ + CONDICAO_INTERVALO)
 	List<Gasto> listarNoIntervalo(LocalDate inicio, LocalDate fim);
 
 	@Query("""

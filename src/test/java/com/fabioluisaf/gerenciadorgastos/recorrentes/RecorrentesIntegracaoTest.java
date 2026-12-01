@@ -158,15 +158,42 @@ class RecorrentesIntegracaoTest {
 	}
 
 	@Test
-	void apagarOLancamentoContaComoPuladoEPodeSerDesfeito() throws Exception {
+	void apagarOLancamentoDeixaADataPendenteSemLancarDeNovoSozinho() throws Exception {
 		final var id = criar("Internet", "99.90", false, "MENSAL", "30/11/2026", true, pix);
-		final var gasto = texto(gastos(), "/dados/0/id");
-
-		mvc.perform(como(delete("/gastos/" + gasto))).andExpect(status().isNoContent());
+		apagarPrimeiroGasto();
 		agendado.lancar();
 
 		gastos().andExpect(jsonPath("$.dados", hasSize(0)));
-		mvc.perform(como(get("/recorrentes/" + id + "/ocorrencias")))
+		resolvidas(id).andExpect(jsonPath("$.dados", hasSize(0)));
+		recorrente(id)
+				.andExpect(jsonPath("$.dados.pendentes").value(1))
+				.andExpect(jsonPath("$.dados.proximaData").value("30/11/2026"));
+		pendentes("2026-11-01", "2026-12-31")
+				.andExpect(jsonPath("$.dados[*].data", contains("30/11/2026", "30/12/2026")))
+				.andExpect(jsonPath("$.dados[*].lancamentoAutomatico", contains(false, true)));
+		mvc.perform(como(delete("/recorrentes/" + id + "/ocorrencias/2026-11-30/pulo")))
+				.andExpect(status().isConflict());
+
+		lancar(id, "2026-11-30", "105", "30/11/2026").andExpect(status().isCreated());
+		resolvidas(id).andExpect(jsonPath("$.dados[0].valor").value(105.0));
+		lancar(id, "2026-11-30", "105", "30/11/2026").andExpect(status().isConflict());
+
+		apagarPrimeiroGasto();
+		vincular(id, "2026-11-30", criarGasto("Internet", "29/11/2026", true)).andExpect(status().isNoContent());
+		recorrente(id).andExpect(jsonPath("$.dados.pendentes").value(0));
+	}
+
+	@Test
+	void soPulaADataQuandoPedidoEOPuloPodeSerDesfeito() throws Exception {
+		final var id = criar("Internet", "99.90", false, "MENSAL", "30/11/2026", true, pix);
+		apagarPrimeiroGasto();
+		mvc.perform(como(put("/recorrentes/" + id + "/ocorrencias/2026-11-30/pulo")))
+				.andExpect(status().isNoContent());
+		agendado.lancar();
+
+		gastos().andExpect(jsonPath("$.dados", hasSize(0)));
+		recorrente(id).andExpect(jsonPath("$.dados.pendentes").value(0));
+		resolvidas(id)
 				.andExpect(jsonPath("$.dados", hasSize(1)))
 				.andExpect(jsonPath("$.dados[0].data").value("30/11/2026"))
 				.andExpect(jsonPath("$.dados[0].gastoId").isEmpty());
@@ -290,6 +317,21 @@ class RecorrentesIntegracaoTest {
 				.andExpect(jsonPath("$.dados[2].recorrente").value(1340.0))
 				.andExpect(jsonPath("$.dados[2].estimado").value(true));
 		mvc.perform(como(get("/previsao")).param("meses", "0")).andExpect(status().isBadRequest());
+
+		mvc.perform(como(get("/previsao/2026-11")))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.dados.gastos[*].nome", contains("Internet")))
+				.andExpect(jsonPath("$.dados.recorrentes", hasSize(0)));
+		mvc.perform(como(get("/previsao/2027-01")))
+				.andExpect(jsonPath("$.dados.gastos", hasSize(1)))
+				.andExpect(jsonPath("$.dados.gastos[0].nome").value("Geladeira"))
+				.andExpect(jsonPath("$.dados.gastos[0].valor").value(100.0))
+				.andExpect(jsonPath("$.dados.gastos[0].parcela.numero").value(2))
+				.andExpect(jsonPath("$.dados.gastos[0].metodoPagamento.tipo").value("CREDITO"))
+				.andExpect(jsonPath("$.dados.recorrentes[*].data", contains("15/12/2026", "10/01/2027", "30/01/2027")));
+		for (final var invalido : new String[] { "2026-10", "2028-11", "janeiro" }) {
+			mvc.perform(como(get("/previsao/" + invalido))).andExpect(status().isBadRequest());
+		}
 	}
 
 	@Test
@@ -371,6 +413,14 @@ class RecorrentesIntegracaoTest {
 
 	private ResultActions pendentes(String inicio, String fim) throws Exception {
 		return mvc.perform(como(get("/recorrentes/pendentes")).param("inicio", inicio).param("fim", fim));
+	}
+
+	private ResultActions resolvidas(String id) throws Exception {
+		return mvc.perform(como(get("/recorrentes/" + id + "/ocorrencias"))).andExpect(status().isOk());
+	}
+
+	private void apagarPrimeiroGasto() throws Exception {
+		mvc.perform(como(delete("/gastos/" + texto(gastos(), "/dados/0/id")))).andExpect(status().isNoContent());
 	}
 
 	private ResultActions recorrente(String id) throws Exception {

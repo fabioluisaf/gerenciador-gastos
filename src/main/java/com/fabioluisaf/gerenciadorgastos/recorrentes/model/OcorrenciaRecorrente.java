@@ -40,21 +40,23 @@ public class OcorrenciaRecorrente extends EntidadeDaConta {
 	@OnDelete(action = OnDeleteAction.SET_NULL)
 	private Gasto gasto;
 
-	private OcorrenciaRecorrente(GastoRecorrente recorrente, LocalDate data, Gasto gasto) {
+	@Column(nullable = false)
+	private boolean pulada;
+
+	public OcorrenciaRecorrente(GastoRecorrente recorrente, LocalDate data) {
 		this.recorrente = recorrente;
 		this.data = data;
+	}
+
+	public void lancar(Gasto gasto) {
 		this.gasto = gasto;
 	}
 
-	public static OcorrenciaRecorrente lancada(GastoRecorrente recorrente, LocalDate data, Gasto gasto) {
-		return new OcorrenciaRecorrente(recorrente, data, gasto);
+	public void pular() {
+		this.pulada = true;
 	}
 
-	public static OcorrenciaRecorrente pulada(GastoRecorrente recorrente, LocalDate data) {
-		return new OcorrenciaRecorrente(recorrente, data, null);
-	}
-
-	public boolean isPulada() {
-		return gasto == null;
+	public boolean isResolvida() {
+		return pulada || gasto != null;
 	}
 }

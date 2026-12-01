@@ -60,6 +60,7 @@ public record RecorrenteResponse(
 			GastoRecorrente entidade, List<OcorrenciaRecorrente> maisRecentesPrimeiro, LocalDate hoje) {
 
 		final var resolvidas = maisRecentesPrimeiro.stream()
+				.filter(OcorrenciaRecorrente::isResolvida)
 				.map(OcorrenciaRecorrente::getData)
 				.collect(Collectors.toSet());
 		final var pendentes = entidade.datasEntre(entidade.getAcompanharDesde(), hoje).stream()
@@ -90,7 +91,7 @@ public record RecorrenteResponse(
 
 	private static AumentoResponse aumento(List<OcorrenciaRecorrente> maisRecentesPrimeiro) {
 		final var lancadas = maisRecentesPrimeiro.stream()
-				.filter(ocorrencia -> !ocorrencia.isPulada())
+				.filter(ocorrencia -> ocorrencia.getGasto() != null)
 				.limit(2)
 				.toList();
 		if (lancadas.size() < 2) {

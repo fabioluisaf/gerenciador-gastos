@@ -107,6 +107,10 @@ public class GastoRecorrente extends EntidadeDaConta {
 		return automaticoDesde != null;
 	}
 
+	public boolean isLancamentoAutomaticoEm(LocalDate data) {
+		return automaticoDesde != null && !data.isBefore(automaticoDesde);
+	}
+
 	public boolean aconteceEm(LocalDate data) {
 		return !datasEntre(data, data).isEmpty();
 	}

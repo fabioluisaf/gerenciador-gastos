@@ -1,15 +1,14 @@
 package com.fabioluisaf.gerenciadorgastos.recorrentes.service;
 
 import static java.util.stream.Collectors.groupingBy;
-import static java.util.stream.Collectors.mapping;
-import static java.util.stream.Collectors.toSet;
+import static java.util.stream.Collectors.toMap;
 
 import java.time.Clock;
 import java.time.LocalDate;
 import java.util.Comparator;
 import java.util.List;
-import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Stream;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -59,19 +58,18 @@ public class RecorrenteService {
 
 	public List<OcorrenciaRecorrente> listarResolvidas(UUID id) {
 		buscarPorId(id);
-		return ocorrenciaRepository.listarPorRecorrente(id);
+		return ocorrenciaRepository.listarPorRecorrente(id).stream()
+				.filter(OcorrenciaRecorrente::isResolvida)
+				.toList();
 	}
 
 	public List<OcorrenciaPendente> listarPendentes(LocalDate inicio, LocalDate fim) {
-		final var resolvidas = ocorrenciaRepository.listarTodas().stream()
-				.collect(groupingBy(
-						ocorrencia -> ocorrencia.getRecorrente().getId(),
-						mapping(OcorrenciaRecorrente::getData, toSet())));
+		final var ocorrencias = ocorrenciaRepository.listarTodas().stream()
+				.collect(groupingBy(ocorrencia -> ocorrencia.getRecorrente().getId()));
 
 		return recorrenteRepository.findAllByOrderByNome().stream()
-				.flatMap(recorrente -> recorrente.datasEntre(inicio, fim).stream()
-						.filter(data -> !resolvidas.getOrDefault(recorrente.getId(), Set.of()).contains(data))
-						.map(data -> new OcorrenciaPendente(recorrente, data)))
+				.flatMap(recorrente -> listarPendentes(
+						recorrente, ocorrencias.getOrDefault(recorrente.getId(), List.of()), inicio, fim))
 				.sorted(Comparator.comparing(OcorrenciaPendente::data))
 				.toList();
 	}
@@ -113,6 +111,18 @@ public class RecorrenteService {
 	@Transactional
 	public void excluir(UUID id) {
 		recorrenteRepository.delete(buscarPorId(id));
+	}
+
+	private static Stream<OcorrenciaPendente> listarPendentes(
+			GastoRecorrente recorrente, List<OcorrenciaRecorrente> ocorrencias, LocalDate inicio, LocalDate fim) {
+
+		final var resolvidaPorData = ocorrencias.stream()
+				.collect(toMap(OcorrenciaRecorrente::getData, OcorrenciaRecorrente::isResolvida));
+
+		return recorrente.datasEntre(inicio, fim).stream()
+				.filter(data -> !resolvidaPorData.getOrDefault(data, false))
+				.map(data -> new OcorrenciaPendente(recorrente, data,
+						recorrente.isLancamentoAutomaticoEm(data) && !resolvidaPorData.containsKey(data)));
 	}
 
 	private GastoRecorrente salvar(GastoRecorrente recorrente, SalvarRecorrenteBody request, LocalDate hoje) {
