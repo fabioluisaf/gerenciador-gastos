@@ -48,7 +48,6 @@ import com.fabioluisaf.gerenciadorgastos.shared.exception.GlobalExceptionHandler
 import com.fabioluisaf.gerenciadorgastos.shared.exception.NegocioExceptionHandler;
 import com.fabioluisaf.gerenciadorgastos.shared.presentation.ApiResponsePresenter;
 
-@SuppressWarnings("null")
 class GrupoPlanejadoControllerTest {
 
 	private static final String ITENS = """

@@ -16,8 +16,8 @@ import java.util.List;
 import java.util.UUID;
 
 import org.junit.jupiter.api.BeforeEach;
-import org.springframework.data.core.TypedPropertyPath;
 import org.junit.jupiter.api.Test;
+import org.springframework.data.core.TypedPropertyPath;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
@@ -39,8 +39,6 @@ import com.fabioluisaf.gerenciadorgastos.shared.presentation.ApiResponsePresente
 
 import jakarta.persistence.EntityNotFoundException;
 
-// Eclipse cannot infer the non-null receiver of Spring Data property references.
-@SuppressWarnings("null")
 class FaturaControllerTest {
 
 	private FaturaRepository repository;

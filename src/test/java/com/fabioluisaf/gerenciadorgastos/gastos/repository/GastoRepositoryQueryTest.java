@@ -4,22 +4,22 @@ import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
-import java.util.stream.Stream;
-import java.time.LocalDate;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
-import org.hibernate.cfg.Configuration;
 import org.hibernate.Session;
+import org.hibernate.cfg.Configuration;
 import org.junit.jupiter.api.Test;
 import org.springframework.data.core.TypedPropertyPath;
-import org.springframework.data.domain.Sort;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.jpa.repository.query.QueryUtils;
 
@@ -31,19 +31,17 @@ import com.fabioluisaf.gerenciadorgastos.gastos.dto.response.totalizacao.TotalMe
 import com.fabioluisaf.gerenciadorgastos.gastos.dto.response.totalizacao.UsoCategoriaResponse;
 import com.fabioluisaf.gerenciadorgastos.gastos.dto.response.totalizacao.UsoMetodoPagamentoResponse;
 import com.fabioluisaf.gerenciadorgastos.gastos.model.CompraParcelada;
-import com.fabioluisaf.gerenciadorgastos.gastos.model.pagamento.Fatura;
 import com.fabioluisaf.gerenciadorgastos.gastos.model.Gasto;
-import com.fabioluisaf.gerenciadorgastos.gastos.model.pagamento.MetodoPagamento;
+import com.fabioluisaf.gerenciadorgastos.gastos.model.pagamento.Fatura;
 import com.fabioluisaf.gerenciadorgastos.gastos.model.pagamento.InstituicaoFinanceira;
+import com.fabioluisaf.gerenciadorgastos.gastos.model.pagamento.MetodoPagamento;
+import com.fabioluisaf.gerenciadorgastos.gastos.model.pagamento.metodos.Boleto;
 import com.fabioluisaf.gerenciadorgastos.gastos.model.pagamento.metodos.Credito;
 import com.fabioluisaf.gerenciadorgastos.gastos.model.pagamento.metodos.Debito;
-import com.fabioluisaf.gerenciadorgastos.gastos.model.pagamento.metodos.Pix;
-import com.fabioluisaf.gerenciadorgastos.gastos.model.pagamento.metodos.Boleto;
 import com.fabioluisaf.gerenciadorgastos.gastos.model.pagamento.metodos.Doc;
+import com.fabioluisaf.gerenciadorgastos.gastos.model.pagamento.metodos.Pix;
 import com.fabioluisaf.gerenciadorgastos.gastos.model.pagamento.metodos.Ted;
 
-// Eclipse cannot infer the non-null receiver of Spring Data property references.
-@SuppressWarnings("null")
 class GastoRepositoryQueryTest {
 
 	@Test
