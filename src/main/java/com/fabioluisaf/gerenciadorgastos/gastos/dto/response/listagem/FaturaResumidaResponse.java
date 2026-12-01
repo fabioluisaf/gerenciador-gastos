@@ -11,6 +11,8 @@ public record FaturaResumidaResponse(
 
 	LocalDate dataVencimento,
 
-	BigDecimal valorTotal
+	BigDecimal valorTotal,
+
+	BigDecimal valorPlanejado
 ) {
 }

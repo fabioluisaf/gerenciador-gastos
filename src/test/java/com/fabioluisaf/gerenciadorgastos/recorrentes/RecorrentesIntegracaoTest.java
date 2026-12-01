@@ -335,6 +335,26 @@ class RecorrentesIntegracaoTest {
 	}
 
 	@Test
+	void faturaSeparaOLancadoDoPlanejadoIncluindoAsParcelas() throws Exception {
+		final var compra = """
+				{"nome":"%s","categoria":"Casa","metodoPagamentoId":"%s","data":"20/11/2026","realizado":%s,
+				 "valorTotal":300,"quantidadeParcelas":3}""";
+		for (final var corpo : new String[] {
+				compra.formatted("Geladeira", credito, true), compra.formatted("Cadeira", credito, false) }) {
+			mvc.perform(como(post("/compras-parceladas")).contentType(MediaType.APPLICATION_JSON).content(corpo))
+					.andExpect(status().isCreated());
+		}
+		mvc.perform(como(post("/gastos")).contentType(MediaType.APPLICATION_JSON).content("""
+				{"nome":"Presente","valor":50,"categoria":"Casa","metodoPagamentoId":"%s","realizado":false,
+				 "faturaPeriodo":"2027-03"}""".formatted(credito))).andExpect(status().isCreated());
+
+		mvc.perform(como(get("/faturas/cartao/" + credito)))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.dados[*].valorTotal", contains(100.0, 100.0, 100.0, 0)))
+				.andExpect(jsonPath("$.dados[*].valorPlanejado", contains(100.0, 100.0, 100.0, 50.0)));
+	}
+
+	@Test
 	void sugerePeloHistoricoEParaDeSugerirDepoisDeCadastrar() throws Exception {
 		for (final var mes : new String[] { "06", "07", "08", "09", "10", "11" }) {
 			criarGasto("Spotify", "12/" + mes + "/2026", true);

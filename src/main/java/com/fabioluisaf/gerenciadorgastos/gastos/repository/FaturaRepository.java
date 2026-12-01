@@ -17,10 +17,12 @@ public interface FaturaRepository extends JpaRepository<Fatura, UUID> {
 
 	@Query(value = """
         select new com.fabioluisaf.gerenciadorgastos.gastos.dto.response.listagem.FaturaResumidaResponse(
-            f.id, f.dataFechamento, f.dataVencimento, coalesce(sum(g.valor), 0)
+            f.id, f.dataFechamento, f.dataVencimento,
+            coalesce(sum(case when g.realizado = true then g.valor else 0 end), 0),
+            coalesce(sum(case when g.realizado = false then g.valor else 0 end), 0)
         )
         from Fatura f
-        left join f.gastos g on g.realizado = true
+        left join f.gastos g
         where f.metodoPagamento.id = :metodoPagamentoId
         group by f.id, f.dataFechamento, f.dataVencimento
     """, countQuery = """
