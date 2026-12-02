@@ -30,6 +30,18 @@ class IdentidadeTest {
 	}
 
 	@Test
+	void cortaNomeMaiorQueAColunaSemQuebrarCaracteres() {
+		final var request = new MockHttpServletRequest();
+		request.addHeader(TailscaleProvedorIdentidade.CABECALHO_LOGIN, "longo@exemplo.com");
+		request.addHeader(TailscaleProvedorIdentidade.CABECALHO_NOME, "😀".repeat(300));
+
+		final var nome = tailscale.identificar(request).orElseThrow().nome();
+
+		assertEquals(IdentidadeExterna.TAMANHO_MAXIMO_NOME, nome.codePointCount(0, nome.length()));
+		assertEquals("😀".repeat(IdentidadeExterna.TAMANHO_MAXIMO_NOME), nome);
+	}
+
+	@Test
 	void usaOLoginComoNomeQuandoONomeNaoVemEMantemTextoMalCodificado() {
 		final var semNome = new MockHttpServletRequest();
 		semNome.addHeader(TailscaleProvedorIdentidade.CABECALHO_LOGIN, "bia@exemplo.com");
