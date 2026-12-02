@@ -6,7 +6,6 @@ import java.util.UUID;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
-import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 
@@ -32,10 +31,6 @@ public interface FaturaRepository extends JpaRepository<Fatura, UUID> {
 
 	boolean existsByMetodoPagamentoId(UUID metodoPagamentoId);
 
-	@EntityGraph(attributePaths = { 
-        "metodoPagamento", "metodoPagamento.instituicaoFinanceira", "gastos", "gastos.metodoPagamento",
-        "gastos.fatura", "gastos.compraParcelada" 
-    })
 	Optional<Fatura> findByMetodoPagamentoIdAndDataFechamentoBetween(
 			UUID metodoPagamentoId, LocalDate inicio, LocalDate fim
 	);
