@@ -17,6 +17,7 @@ public class ContextoConta {
 	public void executarComo(UUID contaId, Runnable acao) {
 		final var anterior = contaForaDeRequisicao.get();
 		contaForaDeRequisicao.set(ContaAtual.propria(contaId));
+
 		try {
 			acao.run();
 		} finally {
@@ -30,10 +31,13 @@ public class ContextoConta {
 
 	public Optional<ContaAtual> atual() {
 		final var fixada = contaForaDeRequisicao.get();
+
 		if (fixada != null) {
 			return Optional.of(fixada);
 		}
+
 		final var atributos = RequestContextHolder.getRequestAttributes();
+
 		if (atributos == null) {
 			return Optional.empty();
 		}

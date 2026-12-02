@@ -12,6 +12,7 @@ import lombok.Getter;
 
 @Getter
 @MappedSuperclass
+@SuppressWarnings("java:S2160")
 public abstract class EntidadeDaConta extends EntidadeBase {
 
 	@TenantId

@@ -31,9 +31,12 @@ public class UsuarioController {
 	public ApiResponse<UsuarioAtualResponse> buscar() {
 		final var usuario = usuarioRepository.findById(contexto.exigir().usuarioId()).orElseThrow();
 		final var contas = new ArrayList<ContaResponse>();
+
 		contas.add(new ContaResponse(usuario.getId(), usuario.getNome(), Permissao.DONO));
+
 		for (final var recebido : compartilhamentoService.listarRecebidos(usuario.getId())) {
 			final var dono = recebido.getDono();
+			
 			contas.add(new ContaResponse(dono.getId(), dono.getNome(), recebido.getPermissao()));
 		}
 

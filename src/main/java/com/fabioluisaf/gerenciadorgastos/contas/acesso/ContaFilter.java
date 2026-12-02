@@ -44,37 +44,46 @@ public class ContaFilter extends OncePerRequestFilter {
 			throws ServletException, IOException {
 
 		final var identidade = provedor.identificar(request).orElse(null);
+
 		if (identidade == null) {
 			responderErro(request, response, HttpStatus.UNAUTHORIZED, "NAO_AUTENTICADO");
 			return;
 		}
+
 		if (!properties.permite(identidade.sujeito())) {
 			responderErro(request, response, HttpStatus.FORBIDDEN, "ACESSO_NEGADO");
 			return;
 		}
+
 		final var usuarioId = usuarioService.identificar(identidade).getId();
 
 		final ContaAtual conta;
 		final var contaSolicitada = request.getHeader(CABECALHO_CONTA);
+
 		if (contaSolicitada == null || contaSolicitada.isBlank() || comecaCom(caminho(request), ROTAS_PESSOAIS)) {
 			conta = ContaAtual.propria(usuarioId);
 		} else {
 			final UUID contaId;
+
 			try {
 				contaId = UUID.fromString(contaSolicitada.trim());
 			} catch (IllegalArgumentException _) {
 				responderErro(request, response, HttpStatus.BAD_REQUEST, "CONTA_INVALIDA");
 				return;
 			}
+
 			final var permissao = compartilhamentoService.permissao(usuarioId, contaId).orElse(null);
+
 			if (permissao == null) {
 				responderErro(request, response, HttpStatus.FORBIDDEN, "CONTA_NAO_COMPARTILHADA");
 				return;
 			}
+
 			if (!permissao.podeEditar() && !METODOS_DE_LEITURA.contains(request.getMethod())) {
 				responderErro(request, response, HttpStatus.FORBIDDEN, "CONTA_SOMENTE_LEITURA");
 				return;
 			}
+
 			conta = new ContaAtual(usuarioId, contaId, permissao);
 		}
 
@@ -92,9 +101,11 @@ public class ContaFilter extends OncePerRequestFilter {
 
 	private void responderErro(HttpServletRequest request, HttpServletResponse response, HttpStatus status,
 			String mensagem) throws IOException {
+
 		response.setStatus(status.value());
 		response.setContentType(MediaType.APPLICATION_JSON_VALUE);
 		response.setCharacterEncoding("UTF-8");
+		
 		mapper.writeValue(response.getOutputStream(), presenter.apresentarErro(status, mensagem, request.getRequestURI()));
 	}
 }

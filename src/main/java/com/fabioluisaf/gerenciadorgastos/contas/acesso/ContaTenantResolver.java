@@ -17,7 +17,7 @@ public class ContaTenantResolver implements CurrentTenantIdentifierResolver<UUID
 
 	@Override
 	public UUID resolveCurrentTenantIdentifier() {
-		return contexto.atual().map(conta -> conta.contaId()).orElse(NENHUMA_CONTA);
+		return contexto.atual().map(ContaAtual::contaId).orElse(NENHUMA_CONTA);
 	}
 
 	@Override
