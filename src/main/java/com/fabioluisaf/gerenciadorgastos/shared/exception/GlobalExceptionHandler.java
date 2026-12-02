@@ -4,6 +4,10 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.regex.Pattern;
 
+import org.hibernate.query.sqm.PathElementException;
+import org.hibernate.query.sqm.UnknownPathException;
+import org.springframework.dao.InvalidDataAccessApiUsageException;
+import org.springframework.data.core.PropertyReferenceException;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
@@ -32,6 +36,7 @@ import tools.jackson.databind.exc.MismatchedInputException;
 public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 
 	private static final String ERRO_DE_VALIDACAO = "ERRO_DE_VALIDACAO";
+	private static final String ORDENACAO_INVALIDA = "ORDENACAO_INVALIDA";
 	private static final Pattern CODIGO_DE_ERRO = Pattern.compile("[A-Z][A-Z_]*");
 
 	private final ApiResponsePresenter presenter;
@@ -45,6 +50,25 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 
 		return ResponseEntity.status(status)
 				.body(presenter.apresentarErro(status, "ERRO_INTERNO_DO_SERVIDOR", request.getRequestURI()));
+	}
+
+	@ExceptionHandler(PropertyReferenceException.class)
+	public ResponseEntity<ApiResponse<ErroResponse>> tratarOrdenacaoInvalida(HttpServletRequest request) {
+		final var status = HttpStatus.BAD_REQUEST;
+
+		return ResponseEntity.status(status)
+				.body(presenter.apresentarErro(status, ORDENACAO_INVALIDA, request.getRequestURI()));
+	}
+
+	@ExceptionHandler(InvalidDataAccessApiUsageException.class)
+	public ResponseEntity<ApiResponse<ErroResponse>> tratarUsoInvalidoDeConsulta(
+			InvalidDataAccessApiUsageException excecao, HttpServletRequest request
+	) {
+		if (!referenciaCampoInexistente(excecao)) {
+			return tratarErroInesperado(excecao, request);
+		}
+
+		return tratarOrdenacaoInvalida(request);
 	}
 
 	@Override
@@ -139,6 +163,16 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 
 	private String obterCaminho(WebRequest request) {
 		return ((ServletWebRequest) request).getRequest().getRequestURI();
+	}
+
+	private static boolean referenciaCampoInexistente(Throwable excecao) {
+		for (Throwable causa = excecao; causa != null; causa = causa.getCause()) {
+			if (causa instanceof UnknownPathException || causa instanceof PathElementException) {
+				return true;
+			}
+		}
+
+		return false;
 	}
 
 	private MismatchedInputException buscarErroFormatoData(Throwable excecao) {
