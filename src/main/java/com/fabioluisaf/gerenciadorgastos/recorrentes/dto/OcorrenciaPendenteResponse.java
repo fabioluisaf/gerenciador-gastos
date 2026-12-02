@@ -9,12 +9,12 @@ import com.fabioluisaf.gerenciadorgastos.shared.serialization.DataSerializer;
 import tools.jackson.databind.annotation.JsonSerialize;
 
 public record OcorrenciaPendenteResponse(
-    UUID recorrenteId,
+	UUID recorrenteId,
 
-    @JsonSerialize(using = DataSerializer.class)
-    LocalDate data,
+	@JsonSerialize(using = DataSerializer.class)
+	LocalDate data,
 
-    boolean lancamentoAutomatico
+	boolean lancamentoAutomatico
 ) {
 
 	public static OcorrenciaPendenteResponse from(OcorrenciaPendente ocorrencia) {

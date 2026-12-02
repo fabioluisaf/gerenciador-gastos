@@ -7,12 +7,12 @@ import com.fabioluisaf.gerenciadorgastos.gastos.dto.response.comum.InstituicaoFi
 import com.fabioluisaf.gerenciadorgastos.gastos.model.pagamento.TipoMetodoPagamento;
 
 public record TotalMetodoPagamentoResponse(
-    UUID metodoPagamentoId,
-    InstituicaoFinanceiraResponse instituicaoFinanceira,
-    TipoMetodoPagamento tipo,
-    String nome,
-    BigDecimal realizado,
-    BigDecimal planejado
+	UUID metodoPagamentoId,
+	InstituicaoFinanceiraResponse instituicaoFinanceira,
+	TipoMetodoPagamento tipo,
+	String nome,
+	BigDecimal realizado,
+	BigDecimal planejado
 ) {
 
 	public TotalMetodoPagamentoResponse(

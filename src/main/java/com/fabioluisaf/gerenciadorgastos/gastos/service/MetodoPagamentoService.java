@@ -93,7 +93,7 @@ public class MetodoPagamentoService {
 
 	public Credito buscarCreditoPorId(UUID id, String codigoErro) {
 		final var metodo = buscarEntidadePorId(id);
-        
+
 		if (!(Hibernate.unproxy(metodo) instanceof Credito credito)) {
 			throw new PagamentoInvalidoException(codigoErro);
 		}

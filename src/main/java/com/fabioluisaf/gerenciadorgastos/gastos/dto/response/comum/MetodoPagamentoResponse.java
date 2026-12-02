@@ -6,12 +6,12 @@ import com.fabioluisaf.gerenciadorgastos.gastos.model.pagamento.MetodoPagamento;
 import com.fabioluisaf.gerenciadorgastos.gastos.model.pagamento.TipoMetodoPagamento;
 
 public record MetodoPagamentoResponse(
-    UUID id,
-    TipoMetodoPagamento tipo,
-    InstituicaoFinanceiraResponse instituicaoFinanceira,
-    String nome,
-    Integer diaFechamento,
-    Integer diaVencimento
+	UUID id,
+	TipoMetodoPagamento tipo,
+	InstituicaoFinanceiraResponse instituicaoFinanceira,
+	String nome,
+	Integer diaFechamento,
+	Integer diaVencimento
 ) {
 
 	public static MetodoPagamentoResponse from(MetodoPagamento entidade) {

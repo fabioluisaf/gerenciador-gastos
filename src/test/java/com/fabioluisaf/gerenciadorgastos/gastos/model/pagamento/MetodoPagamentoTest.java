@@ -96,7 +96,7 @@ class MetodoPagamentoTest {
 		outro.setId(credito.getId());
 		assertEquals(credito, outro);
 		assertEquals(outro, credito);
-    assertEquals(hash, credito.hashCode());
+	assertEquals(hash, credito.hashCode());
 		assertEquals(credito.hashCode(), outro.hashCode());
 	}
 }

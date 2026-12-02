@@ -11,22 +11,22 @@ import jakarta.validation.constraints.Size;
 
 public record ItemGrupoPlanejadoBody(
 
-    @NotBlank
-    @Size(max = 255)
-    String nome,
+	@NotBlank
+	@Size(max = 255)
+	String nome,
 
-    @NotNull
-    @Digits(integer = 17, fraction = 2)
-    BigDecimal valor,
+	@NotNull
+	@Digits(integer = 17, fraction = 2)
+	BigDecimal valor,
 
-    @NotBlank
-    @Size(max = 255)
-    String categoria,
+	@NotBlank
+	@Size(max = 255)
+	String categoria,
 
-    @Size(max = 255)
-    String descricao
+	@Size(max = 255)
+	String descricao
 ) {
-    public ItemGrupoPlanejado toEntity() {
-        return new ItemGrupoPlanejado(nome.strip(), valor, categoria.strip(), descricao);
-    }
+	public ItemGrupoPlanejado toEntity() {
+		return new ItemGrupoPlanejado(nome.strip(), valor, categoria.strip(), descricao);
+	}
 }

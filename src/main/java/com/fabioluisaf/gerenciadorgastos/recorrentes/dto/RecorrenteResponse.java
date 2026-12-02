@@ -16,44 +16,44 @@ import com.fabioluisaf.gerenciadorgastos.shared.serialization.DataSerializer;
 import tools.jackson.databind.annotation.JsonSerialize;
 
 public record RecorrenteResponse(
-    UUID id,
+	UUID id,
 
-    String nome,
+	String nome,
 
-    BigDecimal valor,
+	BigDecimal valor,
 
-    boolean valorEstimado,
+	boolean valorEstimado,
 
-    String categoria,
+	String categoria,
 
-    UUID metodoPagamentoId,
+	UUID metodoPagamentoId,
 
-    MetodoPagamentoResumidoResponse metodoPagamento,
+	MetodoPagamentoResumidoResponse metodoPagamento,
 
-    String descricao,
+	String descricao,
 
-    Frequencia frequencia,
+	Frequencia frequencia,
 
-    int intervalo,
+	int intervalo,
 
-    List<DiaSemana> diasSemana,
+	List<DiaSemana> diasSemana,
 
-    @JsonSerialize(using = DataSerializer.class)
-    LocalDate inicio,
+	@JsonSerialize(using = DataSerializer.class)
+	LocalDate inicio,
 
-    @JsonSerialize(using = DataSerializer.class)
-    LocalDate fim,
+	@JsonSerialize(using = DataSerializer.class)
+	LocalDate fim,
 
-    boolean lancamentoAutomatico,
+	boolean lancamentoAutomatico,
 
-    @JsonSerialize(using = DataSerializer.class)
-    LocalDate proximaData,
+	@JsonSerialize(using = DataSerializer.class)
+	LocalDate proximaData,
 
-    int pendentes,
+	int pendentes,
 
-    AumentoResponse aumento,
+	AumentoResponse aumento,
 
-    String grupoPlanejamento
+	String grupoPlanejamento
 ) {
 
 	public static RecorrenteResponse from(

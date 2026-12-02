@@ -10,21 +10,21 @@ import com.fabioluisaf.gerenciadorgastos.shared.serialization.DataSerializer;
 import tools.jackson.databind.annotation.JsonSerialize;
 
 public record SugestaoResponse(
-    String nome,
+	String nome,
 
-    BigDecimal valor,
+	BigDecimal valor,
 
-    boolean valorEstimado,
+	boolean valorEstimado,
 
-    String categoria,
+	String categoria,
 
-    UUID metodoPagamentoId,
+	UUID metodoPagamentoId,
 
-    Frequencia frequencia,
+	Frequencia frequencia,
 
-    @JsonSerialize(using = DataSerializer.class)
-    LocalDate proximaData,
+	@JsonSerialize(using = DataSerializer.class)
+	LocalDate proximaData,
 
-    int vezes
+	int vezes
 ) {
 }

@@ -19,35 +19,35 @@ import tools.jackson.databind.annotation.JsonDeserialize;
 
 @DataObrigatoriaSeRealizado
 public record AtualizarGastoBody(
-    
-    @JsonDeserialize(using = DataDeserializer.class)
-    LocalDate data,
 
-    @NotBlank
-    @Size(max = 255)
-    String nome,
+	@JsonDeserialize(using = DataDeserializer.class)
+	LocalDate data,
 
-    @NotNull
-    @Digits(integer = 17, fraction = 2)
-    BigDecimal valor,
+	@NotBlank
+	@Size(max = 255)
+	String nome,
 
-    @NotBlank
-    String categoria,
+	@NotNull
+	@Digits(integer = 17, fraction = 2)
+	BigDecimal valor,
 
-    @NotNull
-    UUID metodoPagamentoId,
+	@NotBlank
+	String categoria,
 
-    @JsonDeserialize(using = PeriodoDeserializer.class)
-    YearMonth faturaPeriodo,
+	@NotNull
+	UUID metodoPagamentoId,
 
-    @Size(max = 255)
-    String descricao,
+	@JsonDeserialize(using = PeriodoDeserializer.class)
+	YearMonth faturaPeriodo,
 
-    @NotNull
-    Boolean realizado,
+	@Size(max = 255)
+	String descricao,
 
-    @Size(max = 255)
-    String grupoPlanejamento
+	@NotNull
+	Boolean realizado,
+
+	@Size(max = 255)
+	String grupoPlanejamento
 ) implements RequestGastoComDataERealizacao {
 	@AssertTrue(message = "DATA_OU_FATURA_OBRIGATORIA")
 	public boolean isDataOuFaturaInformada() {

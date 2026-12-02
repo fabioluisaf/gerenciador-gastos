@@ -191,11 +191,11 @@ class CompraParceladaServiceTest {
 			final var request = requestComValores("100.00", 3, valores);
 			final var erro = assertThrows(ValoresParcelasInvalidosException.class,
 					() -> service.atualizar(id, request));
-			assertEquals(valores.size() == 3 
-                    ? "SOMA_PARCELAS_DIFERENTE_DO_TOTAL" 
-                    : "QUANTIDADE_VALORES_PARCELAS_INVALIDA"
-                , erro.getMessage()
-            );
+			assertEquals(valores.size() == 3
+					? "SOMA_PARCELAS_DIFERENTE_DO_TOTAL"
+					: "QUANTIDADE_VALORES_PARCELAS_INVALIDA"
+				, erro.getMessage()
+			);
 		}
 		assertEquals(parcelas, compra.getParcelas());
 		assertEquals("Compra", parcelas.get(0).getNome());

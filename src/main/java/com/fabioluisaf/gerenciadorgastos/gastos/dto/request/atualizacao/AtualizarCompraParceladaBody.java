@@ -19,40 +19,40 @@ import jakarta.validation.constraints.Size;
 import tools.jackson.databind.annotation.JsonDeserialize;
 
 public record AtualizarCompraParceladaBody(
-    
-    @NotBlank 
-    @Size(max = 255)
-    String nome,
 
-    @NotBlank 
-    String categoria,
+	@NotBlank
+	@Size(max = 255)
+	String nome,
 
-    @NotNull
-    UUID metodoPagamentoId,
+	@NotBlank
+	String categoria,
 
-    @JsonDeserialize(using = PeriodoDeserializer.class)
-    YearMonth faturaPeriodo,
+	@NotNull
+	UUID metodoPagamentoId,
 
-    @Size(max = 255)
-    String descricao,
+	@JsonDeserialize(using = PeriodoDeserializer.class)
+	YearMonth faturaPeriodo,
 
-    @NotNull 
-    @PositiveOrZero 
-    @Digits(integer = 17, fraction = 2) 
-    BigDecimal valorTotal,
+	@Size(max = 255)
+	String descricao,
 
-    @NotNull 
-    @Positive 
-    @Max(1000)
-    Integer quantidadeParcelas,
+	@NotNull
+	@PositiveOrZero
+	@Digits(integer = 17, fraction = 2)
+	BigDecimal valorTotal,
 
-    @NotNull
-    @JsonDeserialize(using = DataDeserializer.class)
-    LocalDate data,
+	@NotNull
+	@Positive
+	@Max(1000)
+	Integer quantidadeParcelas,
 
-    List<@NotNull @PositiveOrZero @Digits(integer = 17, fraction = 2) BigDecimal> valoresParcelas,
+	@NotNull
+	@JsonDeserialize(using = DataDeserializer.class)
+	LocalDate data,
 
-    @NotNull
-    Boolean realizado
+	List<@NotNull @PositiveOrZero @Digits(integer = 17, fraction = 2) BigDecimal> valoresParcelas,
+
+	@NotNull
+	Boolean realizado
 ) {
 }

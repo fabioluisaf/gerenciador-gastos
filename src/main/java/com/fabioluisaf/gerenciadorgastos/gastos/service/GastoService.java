@@ -33,7 +33,7 @@ public class GastoService {
 		final var entidade = request.toEntity();
 
 		aplicarMetodoPagamentoEFatura(
-            entidade, request.metodoPagamentoId(), request.data(), request.faturaPeriodo()
+			entidade, request.metodoPagamentoId(), request.data(), request.faturaPeriodo()
 		);
 
 		return gastoRepository.save(entidade);
@@ -79,7 +79,7 @@ public class GastoService {
 	}
 
 	private void aplicarMetodoPagamentoEFatura(
-        	Gasto gasto, UUID metodoPagamentoId, LocalDate data, YearMonth faturaPeriodo) {
+			Gasto gasto, UUID metodoPagamentoId, LocalDate data, YearMonth faturaPeriodo) {
 
 		final var metodo = metodoPagamentoService.buscarEntidadePorId(metodoPagamentoId);
 		gasto.setMetodoPagamento(metodo);

@@ -36,7 +36,7 @@ public class UsuarioController {
 
 		for (final var recebido : compartilhamentoService.listarRecebidos(usuario.getId())) {
 			final var dono = recebido.getDono();
-			
+
 			contas.add(new ContaResponse(dono.getId(), dono.getNome(), recebido.getPermissao()));
 		}
 

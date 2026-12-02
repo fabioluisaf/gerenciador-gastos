@@ -51,7 +51,7 @@ public class ParcelamentoComponent {
 			parcela.setRealizado(true);
 			parcela.setCompraParcelada(compra);
 			parcela.setNumeroParcela(indice + 1);
-			
+
 			compra.getParcelas().add(parcela);
 		}
 
@@ -83,7 +83,7 @@ public class ParcelamentoComponent {
 	public void aplicarDados(
 			CompraParcelada compra, LocalDate dataInicial, String nome, String categoria,
 			MetodoPagamento metodo, List<Fatura> faturas, String descricao) {
-			
+
 		for (final var parcela : compra.getParcelas()) {
 			final var indice = parcela.getNumeroParcela() - 1;
 			parcela.setData(dataInicial);
@@ -99,7 +99,7 @@ public class ParcelamentoComponent {
 		if (valores == null) {
 			return;
 		}
-        
+
 		for (final var parcela : compra.getParcelas()) {
 			parcela.setValor(valores.get(parcela.getNumeroParcela() - 1));
 		}

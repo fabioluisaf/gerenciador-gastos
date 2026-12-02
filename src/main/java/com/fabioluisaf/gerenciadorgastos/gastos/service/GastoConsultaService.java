@@ -60,13 +60,13 @@ public class GastoConsultaService {
 
 	public Page<TotalCategoriaResponse> totalizarPorCategoria(
 			BuscarGastosPorIntervaloUrlParams request, Pageable pageable) {
-			
+
 		return gastoRepository.totalizarPorCategoria(request.inicio(), request.fim(), pageable);
 	}
 
 	public Page<TotalMetodoPagamentoResponse> totalizarPorMetodoPagamento(
 			BuscarGastosPorIntervaloUrlParams request, Pageable pageable) {
-				
+
 		return gastoRepository.totalizarPorMetodoPagamento(request.inicio(), request.fim(), pageable);
 	}
 

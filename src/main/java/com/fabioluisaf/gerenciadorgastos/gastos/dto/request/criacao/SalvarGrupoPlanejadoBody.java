@@ -10,12 +10,12 @@ import jakarta.validation.constraints.Size;
 
 public record SalvarGrupoPlanejadoBody(
 
-    @NotBlank
-    @Size(max = 255)
-    String nome,
+	@NotBlank
+	@Size(max = 255)
+	String nome,
 
-    @NotEmpty
-    @Size(max = 100)
-    List<@NotNull @Valid ItemGrupoPlanejadoBody> itens
+	@NotEmpty
+	@Size(max = 100)
+	List<@NotNull @Valid ItemGrupoPlanejadoBody> itens
 ) {
 }

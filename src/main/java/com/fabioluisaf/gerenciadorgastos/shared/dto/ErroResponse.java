@@ -6,12 +6,12 @@ import java.util.List;
 import com.fasterxml.jackson.annotation.JsonInclude;
 
 public record ErroResponse(
-    int status,
-    String mensagem,
-    String caminho,
-    Instant instante,
+	int status,
+	String mensagem,
+	String caminho,
+	Instant instante,
 
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    List<ErroValidacao> errosValidacao
+	@JsonInclude(JsonInclude.Include.NON_EMPTY)
+	List<ErroValidacao> errosValidacao
 ) {
 }

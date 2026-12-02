@@ -8,11 +8,11 @@ import com.fabioluisaf.gerenciadorgastos.shared.serialization.DataSerializer;
 import tools.jackson.databind.annotation.JsonSerialize;
 
 public record AumentoResponse(
-    BigDecimal valorAnterior,
+	BigDecimal valorAnterior,
 
-    BigDecimal valorAtual,
+	BigDecimal valorAtual,
 
-    @JsonSerialize(using = DataSerializer.class)
-    LocalDate data
+	@JsonSerialize(using = DataSerializer.class)
+	LocalDate data
 ) {
 }

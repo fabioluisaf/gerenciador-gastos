@@ -10,42 +10,42 @@ import com.fabioluisaf.gerenciadorgastos.shared.serialization.DataSerializer;
 import tools.jackson.databind.annotation.JsonSerialize;
 
 public record PrevisaoMensalResponse(
-    String periodo,
-    BigDecimal realizado,
-    BigDecimal parcelas,
-    BigDecimal planejado,
-    BigDecimal recorrente,
-    BigDecimal total,
-    boolean estimado,
-    List<ItemRecorrente> recorrentes,
-    List<ItemPlanejado> planejados
+	String periodo,
+	BigDecimal realizado,
+	BigDecimal parcelas,
+	BigDecimal planejado,
+	BigDecimal recorrente,
+	BigDecimal total,
+	boolean estimado,
+	List<ItemRecorrente> recorrentes,
+	List<ItemPlanejado> planejados
 ) {
 
 	public record ItemPlanejado(
-        String nome,
+		String nome,
 
-        String descricao,
+		String descricao,
 
-        @JsonSerialize(using = DataSerializer.class)
-        LocalDate data,
+		@JsonSerialize(using = DataSerializer.class)
+		LocalDate data,
 
-        BigDecimal valor
+		BigDecimal valor
 	) {
 	}
 
 	public record ItemRecorrente(
-        String nome,
+		String nome,
 
-        String descricao,
+		String descricao,
 
-        @JsonSerialize(using = DataSerializer.class)
-        LocalDate data,
+		@JsonSerialize(using = DataSerializer.class)
+		LocalDate data,
 
-        BigDecimal valor,
+		BigDecimal valor,
 
-        boolean valorEstimado,
+		boolean valorEstimado,
 
-        Frequencia frequencia
+		Frequencia frequencia
 	) {
 	}
 }

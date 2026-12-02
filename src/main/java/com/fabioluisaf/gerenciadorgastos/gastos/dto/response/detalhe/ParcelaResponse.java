@@ -11,27 +11,27 @@ import com.fabioluisaf.gerenciadorgastos.shared.serialization.DataSerializer;
 import tools.jackson.databind.annotation.JsonSerialize;
 
 public record ParcelaResponse(
-    UUID id,
+	UUID id,
 
-    Integer numeroParcela,
+	Integer numeroParcela,
 
-    @JsonSerialize(using = DataSerializer.class) 
-    LocalDate data,
+	@JsonSerialize(using = DataSerializer.class)
+	LocalDate data,
 
-    BigDecimal valor,
+	BigDecimal valor,
 
-    InformacoesFaturaResponse fatura,
-    
-    boolean realizado
+	InformacoesFaturaResponse fatura,
+
+	boolean realizado
 ) {
-    public static ParcelaResponse from(Gasto parcela) {
-        return new ParcelaResponse(
-            parcela.getId(),
-            parcela.getNumeroParcela(),
-            parcela.getData(),
-            parcela.getValor(),
-            InformacoesFaturaResponse.from(parcela.getFatura()),
-            parcela.isRealizado()
-        );
-    }
+	public static ParcelaResponse from(Gasto parcela) {
+		return new ParcelaResponse(
+			parcela.getId(),
+			parcela.getNumeroParcela(),
+			parcela.getData(),
+			parcela.getValor(),
+			InformacoesFaturaResponse.from(parcela.getFatura()),
+			parcela.isRealizado()
+		);
+	}
 }

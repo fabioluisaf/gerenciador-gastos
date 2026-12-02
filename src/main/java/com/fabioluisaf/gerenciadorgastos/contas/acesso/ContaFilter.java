@@ -105,7 +105,7 @@ public class ContaFilter extends OncePerRequestFilter {
 		response.setStatus(status.value());
 		response.setContentType(MediaType.APPLICATION_JSON_VALUE);
 		response.setCharacterEncoding("UTF-8");
-		
+
 		mapper.writeValue(response.getOutputStream(), presenter.apresentarErro(status, mensagem, request.getRequestURI()));
 	}
 }

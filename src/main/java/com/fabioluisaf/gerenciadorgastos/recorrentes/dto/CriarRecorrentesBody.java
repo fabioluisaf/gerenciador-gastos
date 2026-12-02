@@ -10,10 +10,10 @@ import jakarta.validation.constraints.Size;
 
 public record CriarRecorrentesBody(
 
-    @NotEmpty
-    @Size(max = 100)
-    List<@NotNull @Valid SalvarRecorrenteBody> recorrentes,
+	@NotEmpty
+	@Size(max = 100)
+	List<@NotNull @Valid SalvarRecorrenteBody> recorrentes,
 
-    UUID grupoParaExcluirId
+	UUID grupoParaExcluirId
 ) {
 }

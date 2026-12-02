@@ -43,8 +43,8 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 
 	@ExceptionHandler(Exception.class)
 	public ResponseEntity<ApiResponse<ErroResponse>> tratarErroInesperado(
-        Exception excecao, HttpServletRequest request
-    ) {
+		Exception excecao, HttpServletRequest request
+	) {
 		log.error("Erro inesperado ao processar requisição", excecao);
 		final var status = HttpStatus.INTERNAL_SERVER_ERROR;
 
@@ -73,9 +73,9 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 
 	@Override
 	protected ResponseEntity<Object> handleMethodArgumentNotValid(
-        MethodArgumentNotValidException excecao, HttpHeaders headers,
-        HttpStatusCode status, WebRequest request
-    ) {
+		MethodArgumentNotValidException excecao, HttpHeaders headers,
+		HttpStatusCode status, WebRequest request
+	) {
 		final var erros = excecao.getBindingResult().getAllErrors().stream()
 				.map(erro -> new ErroValidacao(
 						erro instanceof FieldError campo ? campo.getField() : null,
@@ -88,9 +88,9 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 
 	@Override
 	protected ResponseEntity<Object> handleHttpMessageNotReadable(
-        HttpMessageNotReadableException excecao, HttpHeaders headers,
-        HttpStatusCode status, WebRequest request
-    ) {
+		HttpMessageNotReadableException excecao, HttpHeaders headers,
+		HttpStatusCode status, WebRequest request
+	) {
 		final var erroData = buscarErroFormatoData(excecao);
 		if (erroData == null) {
 			return super.handleHttpMessageNotReadable(excecao, headers, status, request);
@@ -106,9 +106,9 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 
 	@Override
 	protected ResponseEntity<Object> handleExceptionInternal(
-        Exception excecao, Object body, HttpHeaders headers,
-        HttpStatusCode status, WebRequest request
-    ) {
+		Exception excecao, Object body, HttpHeaders headers,
+		HttpStatusCode status, WebRequest request
+	) {
 		String mensagem;
 
 		if (status.is5xxServerError()) {

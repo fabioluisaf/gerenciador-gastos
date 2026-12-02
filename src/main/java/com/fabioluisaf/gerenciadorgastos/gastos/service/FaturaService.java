@@ -38,7 +38,7 @@ public class FaturaService {
 		final var metodo = metodoPagamentoService.buscarCreditoPorId(
 				metodoPagamentoId, "FATURA_PERMITIDA_APENAS_PARA_CREDITO"
 		);
-        
+
 		if (periodo == null) {
 			throw new PagamentoInvalidoException("PERIODO_FATURA_OBRIGATORIO");
 		}
@@ -56,7 +56,7 @@ public class FaturaService {
 		metodoPagamentoService.bloquearParaCriacaoFatura(metodoPagamentoId);
 		fatura = faturaRepository.findByMetodoPagamentoIdAndDataFechamentoBetween(
 				metodoPagamentoId, inicio, fim);
-				
+
 		if (fatura.isPresent()) {
 			return fatura.get();
 		}

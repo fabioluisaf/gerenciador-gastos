@@ -6,8 +6,8 @@ import com.fabioluisaf.gerenciadorgastos.gastos.dto.response.listagem.GastoResum
 import com.fabioluisaf.gerenciadorgastos.recorrentes.service.PrevisaoDetalhada;
 
 public record PrevisaoDetalhadaResponse(
-    List<GastoResumidoResponse> gastos,
-    List<OcorrenciaPendenteResponse> recorrentes
+	List<GastoResumidoResponse> gastos,
+	List<OcorrenciaPendenteResponse> recorrentes
 ) {
 
 	public static PrevisaoDetalhadaResponse from(PrevisaoDetalhada previsao) {

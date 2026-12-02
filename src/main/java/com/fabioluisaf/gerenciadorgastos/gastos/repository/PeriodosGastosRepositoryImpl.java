@@ -59,7 +59,7 @@ public class PeriodosGastosRepositoryImpl implements PeriodosGastosRepository {
 				.orderBy(realizado
 						? List.of(cb.desc(ano), cb.desc(mes))
 						: List.of(cb.asc(ano, Nulls.LAST), cb.asc(mes, Nulls.LAST)));
-						
+
 		return entityManager.createQuery(consulta).getResultList();
 	}
 }

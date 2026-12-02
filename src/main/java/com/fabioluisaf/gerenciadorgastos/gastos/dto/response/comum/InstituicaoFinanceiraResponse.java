@@ -5,10 +5,10 @@ import java.util.UUID;
 import com.fabioluisaf.gerenciadorgastos.gastos.model.pagamento.InstituicaoFinanceira;
 
 public record InstituicaoFinanceiraResponse(
-    UUID id,
-    String nome,
-    boolean possuiIcone,
-    String cor
+	UUID id,
+	String nome,
+	boolean possuiIcone,
+	String cor
 ) {
 
 	public static InstituicaoFinanceiraResponse from(InstituicaoFinanceira entidade) {

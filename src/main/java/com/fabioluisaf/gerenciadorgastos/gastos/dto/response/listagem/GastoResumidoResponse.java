@@ -11,33 +11,33 @@ import com.fasterxml.jackson.annotation.JsonInclude;
 import tools.jackson.databind.annotation.JsonSerialize;
 
 public record GastoResumidoResponse(
-    UUID id,
+	UUID id,
 
-    @JsonSerialize(using = DataSerializer.class)
-    LocalDate data,
+	@JsonSerialize(using = DataSerializer.class)
+	LocalDate data,
 
-    String nome,
+	String nome,
 
-    BigDecimal valor,
+	BigDecimal valor,
 
-    String categoria,
+	String categoria,
 
-    MetodoPagamentoResumidoResponse metodoPagamento,
+	MetodoPagamentoResumidoResponse metodoPagamento,
 
-    String descricao,
+	String descricao,
 
-    boolean realizado,
+	boolean realizado,
 
-    boolean lancadoAutomaticamente,
+	boolean lancadoAutomaticamente,
 
-    String grupoPlanejamento,
-    
-    @JsonInclude(JsonInclude.Include.NON_NULL)
-    ParcelaResumidaResponse parcela,
+	String grupoPlanejamento,
 
-    @JsonInclude(JsonInclude.Include.NON_NULL)
-    @JsonSerialize(using = DataSerializer.class)
-    LocalDate dataVencimentoFatura
+	@JsonInclude(JsonInclude.Include.NON_NULL)
+	ParcelaResumidaResponse parcela,
+
+	@JsonInclude(JsonInclude.Include.NON_NULL)
+	@JsonSerialize(using = DataSerializer.class)
+	LocalDate dataVencimentoFatura
 ) {
 
 	public static GastoResumidoResponse from(Gasto entidade) {

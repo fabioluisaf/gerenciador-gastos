@@ -65,8 +65,8 @@ public interface GastoRepository
         where
     """ + CONDICAO_INTERVALO)
 	Page<TotalMetodoPagamentoResponse> totalizarPorMetodoPagamento(
-        LocalDate inicio, LocalDate fim, Pageable pageable
-    );
+		LocalDate inicio, LocalDate fim, Pageable pageable
+	);
 
 	@Query("""
         select new com.fabioluisaf.gerenciadorgastos.gastos.dto.response.totalizacao.UsoMetodoPagamentoResponse(

@@ -8,13 +8,13 @@ import jakarta.validation.constraints.Size;
 
 public record CriarInstituicaoFinanceiraBody(
 
-    @NotBlank
-    @Size(max = 255)
-    String nome,
+	@NotBlank
+	@Size(max = 255)
+	String nome,
 
-    @Pattern(regexp = "^#[0-9A-Fa-f]{6}$")
-    String cor,
+	@Pattern(regexp = "^#[0-9A-Fa-f]{6}$")
+	String cor,
 
-    MultipartFile icone
+	MultipartFile icone
 ) {
 }

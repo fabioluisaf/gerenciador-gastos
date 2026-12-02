@@ -12,52 +12,52 @@ import tools.jackson.databind.annotation.JsonSerialize;
 import com.fasterxml.jackson.annotation.JsonInclude;
 
 public record GastoResponse(
-    UUID id,
+	UUID id,
 
-    @JsonSerialize(using = DataSerializer.class)
-    LocalDate data,
+	@JsonSerialize(using = DataSerializer.class)
+	LocalDate data,
 
-    String nome,
+	String nome,
 
-    BigDecimal valor,
+	BigDecimal valor,
 
-    String categoria,
+	String categoria,
 
-    MetodoPagamentoResponse metodoPagamento,
+	MetodoPagamentoResponse metodoPagamento,
 
-    @JsonInclude(JsonInclude.Include.NON_NULL)
-    InformacoesFaturaResponse fatura,
+	@JsonInclude(JsonInclude.Include.NON_NULL)
+	InformacoesFaturaResponse fatura,
 
-    String descricao,
+	String descricao,
 
-    boolean realizado,
+	boolean realizado,
 
-    String grupoPlanejamento,
+	String grupoPlanejamento,
 
-    @JsonInclude(JsonInclude.Include.NON_NULL)
-    InformacoesParcelaResponse parcela
+	@JsonInclude(JsonInclude.Include.NON_NULL)
+	InformacoesParcelaResponse parcela
 ) {
 
 	public static GastoResponse from(Gasto entidade) {
 		final var compra = entidade.getCompraParcelada();
 		final var parcela = compra == null ? null : new InformacoesParcelaResponse(
-            entidade.getNumeroParcela(),
-            compra.getQuantidadeParcelas(),
-            compra.getId()
-        );
+			entidade.getNumeroParcela(),
+			compra.getQuantidadeParcelas(),
+			compra.getId()
+		);
 
 		return new GastoResponse(
-            entidade.getId(),
-            entidade.getData(),
-            entidade.getNome(),
-            entidade.getValor(),
-            entidade.getCategoria(),
-            MetodoPagamentoResponse.from(entidade.getMetodoPagamento()),
-            entidade.getFatura() == null ? null : InformacoesFaturaResponse.from(entidade.getFatura()),
-            entidade.getDescricao(),
-            entidade.isRealizado(),
-            entidade.getGrupoPlanejamento(),
-            parcela
-        );
+			entidade.getId(),
+			entidade.getData(),
+			entidade.getNome(),
+			entidade.getValor(),
+			entidade.getCategoria(),
+			MetodoPagamentoResponse.from(entidade.getMetodoPagamento()),
+			entidade.getFatura() == null ? null : InformacoesFaturaResponse.from(entidade.getFatura()),
+			entidade.getDescricao(),
+			entidade.isRealizado(),
+			entidade.getGrupoPlanejamento(),
+			parcela
+		);
 	}
 }

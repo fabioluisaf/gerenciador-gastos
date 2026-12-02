@@ -51,11 +51,11 @@ public class ApiResponsePresenter {
 
 	public <T> ApiResponse<List<T>> apresentarPagina(Page<T> pagina) {
 		final var paginacao = new DadosPage(
-            pagina.getNumber(),
-            pagina.getSize(),
-            pagina.getTotalElements(),
-            pagina.getTotalPages()
-        );
+			pagina.getNumber(),
+			pagina.getSize(),
+			pagina.getTotalElements(),
+			pagina.getTotalPages()
+		);
 
 		return new ApiResponse<>(pagina.getContent(), apiProperties.versao(), paginacao);
 	}

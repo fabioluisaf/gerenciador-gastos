@@ -12,22 +12,22 @@ import jakarta.validation.constraints.Size;
 
 public record CriarMetodoPagamentoBody(
 
-	@NotNull 
+	@NotNull
 	TipoMetodoPagamento tipo,
 
-	@NotNull 
+	@NotNull
 	UUID instituicaoFinanceiraId,
 
-	@NotBlank 
+	@NotBlank
 	@Size(max = 255)
 	String nome,
 
-	@Min(1) 
-	@Max(31) 
+	@Min(1)
+	@Max(31)
 	Integer diaFechamento,
 
-	@Min(1) 
-	@Max(31) 
+	@Min(1)
+	@Max(31)
 	Integer diaVencimento
 ) {
 }

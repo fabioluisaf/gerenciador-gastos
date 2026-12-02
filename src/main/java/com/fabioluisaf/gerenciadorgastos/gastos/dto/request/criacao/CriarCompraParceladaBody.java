@@ -20,55 +20,55 @@ import jakarta.validation.constraints.Size;
 import tools.jackson.databind.annotation.JsonDeserialize;
 
 public record CriarCompraParceladaBody(
-    
-    @NotNull
-    @JsonDeserialize(using = DataDeserializer.class)
-    LocalDate data,
 
-    @NotBlank
-    @Size(max = 255)
-    String nome,
+	@NotNull
+	@JsonDeserialize(using = DataDeserializer.class)
+	LocalDate data,
 
-    @NotNull
-    @PositiveOrZero
-    @Digits(integer = 17, fraction = 2)
-    BigDecimal valorTotal,
+	@NotBlank
+	@Size(max = 255)
+	String nome,
 
-    @NotNull
-    @Positive
-    @Max(1000)
-    Integer quantidadeParcelas,
+	@NotNull
+	@PositiveOrZero
+	@Digits(integer = 17, fraction = 2)
+	BigDecimal valorTotal,
 
-    @NotBlank
-    String categoria,
+	@NotNull
+	@Positive
+	@Max(1000)
+	Integer quantidadeParcelas,
 
-    @NotNull
-    UUID metodoPagamentoId,
+	@NotBlank
+	String categoria,
 
-    @JsonDeserialize(using = PeriodoDeserializer.class)
-    YearMonth faturaPeriodo,
+	@NotNull
+	UUID metodoPagamentoId,
 
-    @Size(max = 255)
-    String descricao,
+	@JsonDeserialize(using = PeriodoDeserializer.class)
+	YearMonth faturaPeriodo,
 
-    List<@NotNull @PositiveOrZero @Digits(integer = 17, fraction = 2) BigDecimal> valoresParcelas,
-    Boolean realizado
+	@Size(max = 255)
+	String descricao,
+
+	List<@NotNull @PositiveOrZero @Digits(integer = 17, fraction = 2) BigDecimal> valoresParcelas,
+	Boolean realizado
 ) {
-    public CriarCompraParceladaBody(
-            LocalDate data, String nome, BigDecimal valorTotal, Integer quantidadeParcelas, String categoria,
-            UUID metodoPagamentoId, YearMonth faturaPeriodo, String descricao, List<BigDecimal> valoresParcelas) {
-        this(data, nome, valorTotal, quantidadeParcelas, categoria, metodoPagamentoId, faturaPeriodo, descricao,
-                valoresParcelas, null);
-    }
+	public CriarCompraParceladaBody(
+			LocalDate data, String nome, BigDecimal valorTotal, Integer quantidadeParcelas, String categoria,
+			UUID metodoPagamentoId, YearMonth faturaPeriodo, String descricao, List<BigDecimal> valoresParcelas) {
+		this(data, nome, valorTotal, quantidadeParcelas, categoria, metodoPagamentoId, faturaPeriodo, descricao,
+				valoresParcelas, null);
+	}
 
-    public boolean estaRealizada() {
-        return realizado == null || realizado;
-    }
+	public boolean estaRealizada() {
+		return realizado == null || realizado;
+	}
 
-    public CompraParcelada toEntity() {
-        final var compra = new CompraParcelada();
-        compra.setValorTotal(valorTotal);
+	public CompraParcelada toEntity() {
+		final var compra = new CompraParcelada();
+		compra.setValorTotal(valorTotal);
 
-        return compra;
-    }
+		return compra;
+	}
 }

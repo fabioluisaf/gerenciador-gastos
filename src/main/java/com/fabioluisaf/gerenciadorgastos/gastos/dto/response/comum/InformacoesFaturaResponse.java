@@ -6,16 +6,16 @@ import java.util.UUID;
 import com.fabioluisaf.gerenciadorgastos.gastos.model.pagamento.Fatura;
 
 public record InformacoesFaturaResponse(
-    UUID id,
-    LocalDate dataFechamento,
-    LocalDate dataVencimento
+	UUID id,
+	LocalDate dataFechamento,
+	LocalDate dataVencimento
 ) {
 
 	public static InformacoesFaturaResponse from(Fatura fatura) {
 		return new InformacoesFaturaResponse(
-            fatura.getId(),
-            fatura.getDataFechamento(),
-            fatura.getDataVencimento()
-        );
+			fatura.getId(),
+			fatura.getDataFechamento(),
+			fatura.getDataVencimento()
+		);
 	}
 }

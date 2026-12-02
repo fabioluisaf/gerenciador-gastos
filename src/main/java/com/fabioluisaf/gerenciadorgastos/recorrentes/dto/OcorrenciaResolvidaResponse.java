@@ -10,14 +10,14 @@ import com.fabioluisaf.gerenciadorgastos.shared.serialization.DataSerializer;
 import tools.jackson.databind.annotation.JsonSerialize;
 
 public record OcorrenciaResolvidaResponse(
-    @JsonSerialize(using = DataSerializer.class)
-    LocalDate data,
+	@JsonSerialize(using = DataSerializer.class)
+	LocalDate data,
 
-    UUID gastoId,
+	UUID gastoId,
 
-    BigDecimal valor,
+	BigDecimal valor,
 
-    boolean automatica
+	boolean automatica
 ) {
 
 	public static OcorrenciaResolvidaResponse from(OcorrenciaRecorrente ocorrencia) {

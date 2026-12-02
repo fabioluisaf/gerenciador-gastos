@@ -17,18 +17,18 @@ import tools.jackson.databind.annotation.JsonDeserialize;
 
 public record AplicarGrupoPlanejadoBody(
 
-    @NotNull
-    UUID metodoPagamentoId,
+	@NotNull
+	UUID metodoPagamentoId,
 
-    @JsonDeserialize(using = DataDeserializer.class)
-    LocalDate data,
+	@JsonDeserialize(using = DataDeserializer.class)
+	LocalDate data,
 
-    @JsonDeserialize(using = PeriodoDeserializer.class)
-    YearMonth faturaPeriodo,
+	@JsonDeserialize(using = PeriodoDeserializer.class)
+	YearMonth faturaPeriodo,
 
-    @NotEmpty
-    @Size(max = 100)
-    List<@NotNull @Valid ItemGrupoPlanejadoBody> itens
+	@NotEmpty
+	@Size(max = 100)
+	List<@NotNull @Valid ItemGrupoPlanejadoBody> itens
 ) {
 	@AssertTrue(message = "DATA_OU_FATURA_OBRIGATORIA")
 	public boolean isDataOuFaturaInformada() {

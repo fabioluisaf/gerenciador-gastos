@@ -64,7 +64,7 @@ public abstract class MetodoPagamento extends EntidadeDaConta {
 			metodo.atualizarDiaFechamento(diaFechamento);
 			metodo.atualizarDiaVencimento(diaVencimento);
 		}
-        
+
 		return metodo;
 	}
 
