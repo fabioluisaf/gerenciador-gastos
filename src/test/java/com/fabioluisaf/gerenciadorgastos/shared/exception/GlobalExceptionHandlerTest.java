@@ -15,6 +15,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import java.time.Clock;
 import java.util.UUID;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -48,7 +49,7 @@ class GlobalExceptionHandlerTest {
 	void configurar() {
 		service = mock(GastoService.class);
 		id = UUID.randomUUID();
-		final var presenter = new ApiResponsePresenter(new ApiProperties("v1"));
+		final var presenter = new ApiResponsePresenter(new ApiProperties("v1"), Clock.systemUTC());
 		final var validator = new LocalValidatorFactoryBean();
 		validator.afterPropertiesSet();
 		final var conversionService = new DefaultFormattingConversionService();

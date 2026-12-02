@@ -16,6 +16,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import java.time.Clock;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -58,7 +59,7 @@ class InstituicaoFinanceiraControllerTest {
 			return instituicao;
 		});
 		final var service = new InstituicaoFinanceiraService(repository, metodoPagamentoRepository);
-		final var presenter = new ApiResponsePresenter(new ApiProperties("v1"));
+		final var presenter = new ApiResponsePresenter(new ApiProperties("v1"), Clock.systemUTC());
 		final var validator = new LocalValidatorFactoryBean();
 		validator.afterPropertiesSet();
 		mvc = MockMvcBuilders.standaloneSetup(new InstituicaoFinanceiraController(service, presenter))

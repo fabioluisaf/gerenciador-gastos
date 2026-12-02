@@ -1,5 +1,7 @@
 package com.fabioluisaf.gerenciadorgastos.contas.service;
 
+import java.time.Clock;
+import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -22,6 +24,7 @@ public class CompartilhamentoService {
 
 	private final CompartilhamentoRepository repository;
 	private final UsuarioRepository usuarioRepository;
+	private final Clock relogio;
 
 	@Transactional(readOnly = true)
 	public Optional<Permissao> permissao(UUID usuarioId, UUID contaId) {
@@ -61,7 +64,8 @@ public class CompartilhamentoService {
 					return existente;
 				})
 				.orElseGet(() -> repository.save(
-						new Compartilhamento(usuarioRepository.getReferenceById(donoId), convidado, permissao)));
+						new Compartilhamento(
+								usuarioRepository.getReferenceById(donoId), convidado, permissao, Instant.now(relogio))));
 	}
 
 	@Transactional

@@ -1,5 +1,6 @@
 package com.fabioluisaf.gerenciadorgastos.shared.presentation;
 
+import java.time.Clock;
 import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
@@ -23,6 +24,7 @@ import lombok.RequiredArgsConstructor;
 public class ApiResponsePresenter {
 
 	private final ApiProperties apiProperties;
+	private final Clock relogio;
 
 	public <T> ApiResponse<T> apresentar(T dados) {
 		return new ApiResponse<>(dados, apiProperties.versao(), null);
@@ -44,7 +46,7 @@ public class ApiResponsePresenter {
 	public ApiResponse<ErroResponse> apresentarErro(
 			HttpStatusCode status, String codigo, String caminho, List<ErroValidacao> errosValidacao
 	) {
-		return apresentar(new ErroResponse(status.value(), codigo, caminho, Instant.now(), errosValidacao));
+		return apresentar(new ErroResponse(status.value(), codigo, caminho, Instant.now(relogio), errosValidacao));
 	}
 
 	public <T> ApiResponse<List<T>> apresentarPagina(Page<T> pagina) {

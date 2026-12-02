@@ -1,5 +1,7 @@
 package com.fabioluisaf.gerenciadorgastos.contas;
 
+import java.time.Instant;
+
 import static org.hamcrest.Matchers.not;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -36,7 +38,7 @@ class DadosLegadosTest {
 
 	@Test
 	void vinculaOsDadosAnterioresAoDonoConfiguradoERecusaQuemNaoEstaNaLista() throws Exception {
-		final var legado = repository.saveAndFlush(new Usuario(Usuario.PROVEDOR_LEGADO, "dados-anteriores", "Legado"));
+		final var legado = repository.saveAndFlush(new Usuario(Usuario.PROVEDOR_LEGADO, "dados-anteriores", "Legado", Instant.now()));
 
 		mvc.perform(get("/me").header(TailscaleProvedorIdentidade.CABECALHO_LOGIN, "outra@exemplo.com"))
 				.andExpect(status().isOk())

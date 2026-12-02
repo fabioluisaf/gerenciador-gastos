@@ -17,6 +17,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import java.time.Clock;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.YearMonth;
@@ -95,7 +96,7 @@ class GastoControllerTest {
 		gasto.setRealizado(false);
 		final var validator = new LocalValidatorFactoryBean();
 		validator.afterPropertiesSet();
-		final var presenter = new ApiResponsePresenter(new ApiProperties("v1"));
+		final var presenter = new ApiResponsePresenter(new ApiProperties("v1"), Clock.systemUTC());
 		final var conversionService = new DefaultFormattingConversionService();
 		conversionService.addConverter(new DataConverter());
 		conversionService.addConverter(new PeriodoConverter());

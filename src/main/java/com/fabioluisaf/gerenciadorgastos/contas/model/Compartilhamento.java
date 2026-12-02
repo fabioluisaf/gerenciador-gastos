@@ -14,7 +14,6 @@ import jakarta.persistence.FetchType;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.MapsId;
-import jakarta.persistence.PrePersist;
 import jakarta.persistence.Table;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
@@ -48,10 +47,11 @@ public class Compartilhamento {
 	@Column(name = "criado_em", nullable = false, updatable = false)
 	private Instant criadoEm;
 
-	public Compartilhamento(Usuario dono, Usuario convidado, Permissao permissao) {
+	public Compartilhamento(Usuario dono, Usuario convidado, Permissao permissao, Instant criadoEm) {
 		this.chave = new Chave(dono.getId(), convidado.getId());
 		this.dono = dono;
 		this.convidado = convidado;
+		this.criadoEm = criadoEm;
 		alterarPermissao(permissao);
 	}
 
@@ -60,13 +60,6 @@ public class Compartilhamento {
 			throw new IllegalArgumentException("Permissão de compartilhamento inválida");
 		}
 		this.permissao = permissao;
-	}
-
-	@PrePersist
-	void definirCriacao() {
-		if (criadoEm == null) {
-			criadoEm = Instant.now();
-		}
 	}
 
 	@Override

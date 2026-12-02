@@ -6,7 +6,6 @@ import com.fabioluisaf.gerenciadorgastos.shared.model.EntidadeBase;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
-import jakarta.persistence.PrePersist;
 import jakarta.persistence.Table;
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -34,21 +33,15 @@ public class Usuario extends EntidadeBase {
 	@Column(name = "criado_em", nullable = false, updatable = false)
 	private Instant criadoEm;
 
-	public Usuario(String provedor, String sujeito, String nome) {
+	public Usuario(String provedor, String sujeito, String nome, Instant criadoEm) {
 		this.provedor = provedor;
 		this.sujeito = sujeito;
 		this.nome = nome;
+		this.criadoEm = criadoEm;
 	}
 
 	public void vincular(String provedor, String sujeito) {
 		this.provedor = provedor;
 		this.sujeito = sujeito;
-	}
-
-	@PrePersist
-	void definirCriacao() {
-		if (criadoEm == null) {
-			criadoEm = Instant.now();
-		}
 	}
 }

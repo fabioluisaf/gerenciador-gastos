@@ -10,6 +10,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import java.time.Clock;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
@@ -52,7 +53,7 @@ class FaturaControllerTest {
 		metodoId = UUID.randomUUID();
 		metodoService = mock(MetodoPagamentoService.class);
 		final var service = new FaturaService(repository, metodoService);
-		final var presenter = new ApiResponsePresenter(new ApiProperties("v1"));
+		final var presenter = new ApiResponsePresenter(new ApiProperties("v1"), Clock.systemUTC());
 		final var validator = new LocalValidatorFactoryBean();
 		validator.afterPropertiesSet();
 		mvc = MockMvcBuilders.standaloneSetup(new FaturaController(service, presenter))

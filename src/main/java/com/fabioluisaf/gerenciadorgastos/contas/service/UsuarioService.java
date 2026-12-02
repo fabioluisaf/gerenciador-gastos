@@ -1,5 +1,7 @@
 package com.fabioluisaf.gerenciadorgastos.contas.service;
 
+import java.time.Clock;
+import java.time.Instant;
 import java.util.Objects;
 import java.util.Optional;
 
@@ -23,6 +25,7 @@ public class UsuarioService {
 	private final UsuarioRepository repository;
 	private final IdentidadeProperties properties;
 	private final TransactionTemplate transacao;
+	private final Clock relogio;
 
 	public Usuario identificar(IdentidadeExterna identidade) {
 		try {
@@ -36,8 +39,8 @@ public class UsuarioService {
 		return repository.findByProvedorAndSujeito(identidade.provedor(), identidade.sujeito())
 				.map(usuario -> atualizarNome(usuario, identidade.nome()))
 				.or(() -> reivindicarDadosLegados(identidade))
-				.orElseGet(() -> repository.saveAndFlush(
-						new Usuario(identidade.provedor(), identidade.sujeito(), identidade.nome())));
+				.orElseGet(() -> repository.saveAndFlush(new Usuario(
+						identidade.provedor(), identidade.sujeito(), identidade.nome(), Instant.now(relogio))));
 	}
 
 	private Usuario atualizarNome(Usuario usuario, String nome) {
