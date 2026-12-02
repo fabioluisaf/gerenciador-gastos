@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.7.1
+- Ordenação por um campo que não existe (`?sort=`) responde 400 `ORDENACAO_INVALIDA` em vez de 500.
+- Criar gasto no crédito ou compra parcelada busca a fatura sem carregar todos os gastos dela.
+- Correção: um nome do Tailscale com mais de 255 caracteres impedia o login. Agora ele é cortado no tamanho da coluna.
+- As datas de criação de usuários e compartilhamentos e o instante dos erros seguem o relógio da aplicação.
+- Limpeza interna: Java com tabs e todo o repositório com LF, com `.editorconfig`. Sem mudança no banco.
+
 ## 2.7.0
 - `GET /faturas/cartao/{id}` traz `valorPlanejado` em cada fatura: a soma dos gastos ainda não realizados, incluindo a parcela de cada mês das compras planejadas. `valorTotal` continua sendo só o realizado. Sem mudança no banco.
 - Limpeza interna nos testes: imports organizados e supressões desnecessárias removidas.
