@@ -14,7 +14,7 @@ import tools.jackson.databind.ValueDeserializer;
 public class PeriodoDeserializer extends ValueDeserializer<YearMonth> {
 
 	private static final LeitorTemporal<YearMonth> LEITOR = new LeitorTemporal<>(
-			Arrays.stream(FormatoPeriodo.values()).map(formato -> formato.getFormato()), YearMonth::from);
+			Arrays.stream(FormatoPeriodo.values()).map(FormatoPeriodo::getFormato), YearMonth::from);
 
 	@Override
 	public YearMonth deserialize(JsonParser parser, DeserializationContext context) {

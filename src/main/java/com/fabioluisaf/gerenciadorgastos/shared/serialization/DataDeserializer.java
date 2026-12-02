@@ -14,7 +14,7 @@ import tools.jackson.databind.ValueDeserializer;
 public class DataDeserializer extends ValueDeserializer<LocalDate> {
 
 	private static final LeitorTemporal<LocalDate> LEITOR = new LeitorTemporal<>(
-			Arrays.stream(FormatoData.values()).map(formato -> formato.getFormato()), LocalDate::from);
+			Arrays.stream(FormatoData.values()).map(FormatoData::getFormato), LocalDate::from);
 
 	@Override
 	public LocalDate deserialize(JsonParser parser, DeserializationContext context) {

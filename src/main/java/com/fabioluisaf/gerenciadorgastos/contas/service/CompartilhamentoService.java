@@ -30,7 +30,7 @@ public class CompartilhamentoService {
 		}
 
 		return repository.findById(new Compartilhamento.Chave(contaId, usuarioId))
-				.map(compartilhamento -> compartilhamento.getPermissao());
+				.map(Compartilhamento::getPermissao);
 	}
 
 	@Transactional(readOnly = true)

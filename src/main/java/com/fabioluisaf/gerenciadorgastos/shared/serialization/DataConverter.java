@@ -12,7 +12,7 @@ import com.fabioluisaf.gerenciadorgastos.shared.constantes.FormatoData;
 public class DataConverter implements Converter<String, LocalDate> {
 
 	private static final LeitorTemporal<LocalDate> LEITOR = new LeitorTemporal<>(
-			Arrays.stream(FormatoData.values()).map(formato -> formato.getFormato()), LocalDate::from);
+			Arrays.stream(FormatoData.values()).map(FormatoData::getFormato), LocalDate::from);
 
 	@Override
 	public LocalDate convert(String valor) {

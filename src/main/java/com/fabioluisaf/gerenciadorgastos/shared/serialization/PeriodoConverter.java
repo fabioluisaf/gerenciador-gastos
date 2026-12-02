@@ -13,7 +13,7 @@ public class PeriodoConverter implements Converter<String, YearMonth> {
 
 	private static final LeitorTemporal<YearMonth> LEITOR = new LeitorTemporal<>(
 			Arrays.stream(FormatoPeriodo.values())
-					.map(formato -> formato.getFormato())
+					.map(FormatoPeriodo::getFormato)
 					.filter(formato -> !formato.contains("/")),
 			YearMonth::from);
 
