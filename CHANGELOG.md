@@ -1,5 +1,8 @@
 # Changelog
 
+## 2.7.2
+- Spring Boot atualizado de 4.1.2 para 4.1.3 (correções de bugs e de segurança). Sem mudança na API nem no banco.
+
 ## 2.7.1
 - Ordenação por um campo que não existe (`?sort=`) responde 400 `ORDENACAO_INVALIDA` em vez de 500.
 - Criar gasto no crédito ou compra parcelada busca a fatura sem carregar todos os gastos dela.
