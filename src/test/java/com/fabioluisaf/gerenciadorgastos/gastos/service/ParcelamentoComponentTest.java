@@ -31,12 +31,10 @@ class ParcelamentoComponentTest {
 		final var segundaFatura = new Fatura();
 		when(faturaService.obterOuCriar(metodo.getId(), YearMonth.of(2024, 1))).thenReturn(primeiraFatura);
 		when(faturaService.obterOuCriar(metodo.getId(), YearMonth.of(2024, 2))).thenReturn(segundaFatura);
-		final var primeira = new Gasto();
-		primeira.setNumeroParcela(1);
-		primeira.setValor(BigDecimal.ONE);
-		final var segunda = new Gasto();
-		segunda.setNumeroParcela(2);
-		segunda.setValor(BigDecimal.ONE);
+		final var primeira = Gasto.parcela(null, 1);
+		primeira.alterarValor(BigDecimal.ONE);
+		final var segunda = Gasto.parcela(null, 2);
+		segunda.alterarValor(BigDecimal.ONE);
 		final var parcelas = List.of(primeira, segunda);
 		final var compra = new CompraParcelada();
 		compra.getParcelas().addAll(parcelas);

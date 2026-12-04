@@ -11,6 +11,7 @@ import com.fabioluisaf.gerenciadorgastos.gastos.dto.request.atualizacao.Atualiza
 import com.fabioluisaf.gerenciadorgastos.gastos.dto.request.criacao.CriarGastoBody;
 import com.fabioluisaf.gerenciadorgastos.gastos.exception.PagamentoInvalidoException;
 import com.fabioluisaf.gerenciadorgastos.gastos.exception.ParcelaOperacaoInvalidaException;
+import com.fabioluisaf.gerenciadorgastos.gastos.model.DadosGasto;
 import com.fabioluisaf.gerenciadorgastos.gastos.model.Gasto;
 import com.fabioluisaf.gerenciadorgastos.gastos.model.pagamento.TipoMetodoPagamento;
 import com.fabioluisaf.gerenciadorgastos.gastos.repository.GastoRepository;
@@ -54,13 +55,10 @@ public class GastoService {
 		aplicarMetodoPagamentoEFatura(
 				entidade, request.metodoPagamentoId(), request.data(), request.faturaPeriodo()
 		);
-		entidade.setData(request.data());
-		entidade.setNome(request.nome());
-		entidade.setValor(request.valor());
-		entidade.setCategoria(request.categoria());
-		entidade.setDescricao(request.descricao());
-		entidade.setRealizado(request.realizado());
-		entidade.setGrupoPlanejamento(Textos.semVazio(request.grupoPlanejamento()));
+		entidade.alterar(new DadosGasto(
+				request.data(), request.nome(), request.valor(), request.categoria(),
+				request.descricao(), request.realizado(), Textos.semVazio(request.grupoPlanejamento())
+		));
 
 		return gastoRepository.save(entidade);
 	}
@@ -82,7 +80,6 @@ public class GastoService {
 			Gasto gasto, UUID metodoPagamentoId, LocalDate data, YearMonth faturaPeriodo) {
 
 		final var metodo = metodoPagamentoService.buscarEntidadePorId(metodoPagamentoId);
-		gasto.setMetodoPagamento(metodo);
 
 		final var ehCredito = metodo.getTipo() == TipoMetodoPagamento.CREDITO;
 
@@ -91,12 +88,12 @@ public class GastoService {
 		}
 
 		if (!ehCredito) {
-			gasto.setFatura(null);
+			gasto.pagarCom(metodo, null);
 
 			return;
 		}
 
 		final var periodo = faturaService.resolverPeriodo(metodo, data, faturaPeriodo);
-		gasto.setFatura(faturaService.obterOuCriar(metodoPagamentoId, periodo));
+		gasto.pagarCom(metodo, faturaService.obterOuCriar(metodoPagamentoId, periodo));
 	}
 }

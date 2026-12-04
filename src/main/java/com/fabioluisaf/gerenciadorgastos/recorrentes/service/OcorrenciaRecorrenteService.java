@@ -93,7 +93,7 @@ public class OcorrenciaRecorrenteService {
 		for (final var data : recorrente.datasEntre(recorrente.getAutomaticoDesde(), hoje)) {
 			if (!registradas.contains(data)) {
 				final var gasto = criarGasto(recorrente, recorrente.getValor(), data);
-				gasto.setLancadoAutomaticamente(true);
+				gasto.marcarLancadoAutomaticamente();
 				final var ocorrencia = new OcorrenciaRecorrente(recorrente, data);
 				ocorrencia.lancar(gasto);
 				ocorrenciaRepository.save(ocorrencia);

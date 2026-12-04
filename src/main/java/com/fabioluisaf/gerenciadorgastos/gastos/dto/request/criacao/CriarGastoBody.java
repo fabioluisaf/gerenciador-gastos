@@ -5,6 +5,7 @@ import java.time.LocalDate;
 import java.time.YearMonth;
 import java.util.UUID;
 
+import com.fabioluisaf.gerenciadorgastos.gastos.model.DadosGasto;
 import com.fabioluisaf.gerenciadorgastos.gastos.model.Gasto;
 import com.fabioluisaf.gerenciadorgastos.shared.serialization.DataDeserializer;
 import com.fabioluisaf.gerenciadorgastos.shared.serialization.PeriodoDeserializer;
@@ -57,15 +58,8 @@ public record CriarGastoBody(
 	}
 
 	public Gasto toEntity() {
-		final var gasto = new Gasto();
-		gasto.setData(data);
-		gasto.setNome(nome);
-		gasto.setValor(valor);
-		gasto.setCategoria(categoria);
-		gasto.setDescricao(descricao);
-		gasto.setRealizado(realizado);
-		gasto.setGrupoPlanejamento(Textos.semVazio(grupoPlanejamento));
-
-		return gasto;
+		return new Gasto(new DadosGasto(
+				data, nome, valor, categoria, descricao, realizado, Textos.semVazio(grupoPlanejamento)
+		));
 	}
 }

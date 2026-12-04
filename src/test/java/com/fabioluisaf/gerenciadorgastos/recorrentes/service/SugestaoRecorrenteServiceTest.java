@@ -13,6 +13,7 @@ import java.util.stream.IntStream;
 
 import org.junit.jupiter.api.Test;
 
+import com.fabioluisaf.gerenciadorgastos.gastos.model.DadosGasto;
 import com.fabioluisaf.gerenciadorgastos.gastos.model.Gasto;
 import com.fabioluisaf.gerenciadorgastos.gastos.model.pagamento.metodos.Pix;
 import com.fabioluisaf.gerenciadorgastos.recorrentes.model.Frequencia;
@@ -24,12 +25,8 @@ class SugestaoRecorrenteServiceTest {
 	private static Gasto gasto(LocalDate data, String valor) {
 		final var metodo = new Pix();
 		metodo.setId(UUID.randomUUID());
-		final var gasto = new Gasto();
-		gasto.setData(data);
-		gasto.setNome("Internet");
-		gasto.setValor(new BigDecimal(valor));
-		gasto.setCategoria("Casa");
-		gasto.setMetodoPagamento(metodo);
+		final var gasto = new Gasto(new DadosGasto(data, "Internet", new BigDecimal(valor), "Casa", null, false, null));
+		gasto.pagarCom(metodo, null);
 
 		return gasto;
 	}

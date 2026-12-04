@@ -41,7 +41,7 @@ public class CompraParceladaService {
 		);
 
 		parcelamentoComponent.gerarParcelas(compra, request.quantidadeParcelas());
-		compra.getParcelas().forEach(parcela -> parcela.setRealizado(request.estaRealizada()));
+		compra.getParcelas().forEach(parcela -> parcela.marcarRealizado(request.estaRealizada()));
 		parcelamentoComponent.aplicarValores(compra, request.valoresParcelas());
 		parcelamentoComponent.aplicarDados(
 				compra, request.data(), request.nome(), request.categoria(),
@@ -84,7 +84,7 @@ public class CompraParceladaService {
 
 		parcelamentoComponent.aplicarValores(compra, request.valoresParcelas());
 
-		parcelas.forEach(parcela -> parcela.setRealizado(request.realizado()));
+		parcelas.forEach(parcela -> parcela.marcarRealizado(request.realizado()));
 
 		return compraParceladaRepository.saveAndFlush(compra);
 	}

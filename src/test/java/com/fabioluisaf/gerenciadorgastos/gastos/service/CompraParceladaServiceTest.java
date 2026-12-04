@@ -22,6 +22,7 @@ import java.util.UUID;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.test.util.ReflectionTestUtils;
 
 import com.fabioluisaf.gerenciadorgastos.gastos.dto.request.atualizacao.AtualizarCompraParceladaBody;
 import com.fabioluisaf.gerenciadorgastos.gastos.dto.request.criacao.CriarCompraParceladaBody;
@@ -299,7 +300,7 @@ class CompraParceladaServiceTest {
 	@Test
 	void rejeitaCompraInexistenteERecriaParcelasSemDependerDaNumeracaoAnterior() {
 		final var inexistente = UUID.randomUUID();
-		compra.getParcelas().get(0).setNumeroParcela(4);
+		ReflectionTestUtils.setField(compra.getParcelas().get(0), "numeroParcela", 4);
 		final var parcelas = List.copyOf(compra.getParcelas());
 		final var requestExistente = request("100.00", 3);
 		final var requestNovoValor = request("101.00", 3);

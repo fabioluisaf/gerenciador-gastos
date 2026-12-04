@@ -31,6 +31,7 @@ import com.fabioluisaf.gerenciadorgastos.gastos.dto.response.totalizacao.TotalMe
 import com.fabioluisaf.gerenciadorgastos.gastos.dto.response.totalizacao.UsoCategoriaResponse;
 import com.fabioluisaf.gerenciadorgastos.gastos.dto.response.totalizacao.UsoMetodoPagamentoResponse;
 import com.fabioluisaf.gerenciadorgastos.gastos.model.CompraParcelada;
+import com.fabioluisaf.gerenciadorgastos.gastos.model.DadosGasto;
 import com.fabioluisaf.gerenciadorgastos.gastos.model.Gasto;
 import com.fabioluisaf.gerenciadorgastos.gastos.model.pagamento.Fatura;
 import com.fabioluisaf.gerenciadorgastos.gastos.model.pagamento.InstituicaoFinanceira;
@@ -84,11 +85,13 @@ class GastoRepositoryQueryTest {
 			session.persist(faturaFim);
 			session.persist(faturaFora);
 			final var creditoDataFora = criarGasto(credito, faturaInicio, inicio.minusMonths(1), true);
-			final var creditoSemData = criarGasto(credito, faturaFim, null, false);
+			final var creditoSemData = criarGasto(
+					credito, faturaFim, null, false, UUID.randomUUID().toString(), "Outra", BigDecimal.ONE
+			);
 			final var pixInicio = criarGasto(pix, null, inicio, true);
-			final var pixFim = criarGasto(pix, null, fim, false);
-			creditoSemData.setCategoria("Outra");
-			pixFim.setCategoria("Outra");
+			final var pixFim = criarGasto(
+					pix, null, fim, false, UUID.randomUUID().toString(), "Outra", BigDecimal.ONE
+			);
 			final var creditoFaturaFora = criarGasto(credito, faturaFora, inicio, true);
 			final var creditoSemFatura = criarGasto(credito, null, inicio, false);
 			final var pixAntes = criarGasto(pix, null, inicio.minusDays(1), true);
@@ -102,8 +105,9 @@ class GastoRepositoryQueryTest {
 			debito.setNome("Debito");
 			debito.setInstituicaoFinanceira(caixa);
 			session.persist(debito);
-			final var gastoFora = criarGasto(debito, null, inicio.minusDays(1), true);
-			gastoFora.setCategoria("Fora");
+			final var gastoFora = criarGasto(
+					debito, null, inicio.minusDays(1), true, UUID.randomUUID().toString(), "Fora", BigDecimal.ONE
+			);
 			session.persist(gastoFora);
 			session.flush();
 			session.clear();
@@ -270,9 +274,9 @@ class GastoRepositoryQueryTest {
 				final var fatura = criarFatura(credito, LocalDate.of(2026, 11, 14).plusMonths(numero - 1L));
 				session.persist(fatura);
 				faturas.add(fatura);
-				final var parcela = criarGasto(credito, fatura, dataCompra, true);
-				parcela.setCompraParcelada(compra);
-				parcela.setNumeroParcela(numero);
+				final var parcela = Gasto.parcela(compra, numero);
+				parcela.aplicarDadosDaCompra(dataCompra, UUID.randomUUID().toString(), "Teste", credito, fatura, null);
+				parcela.alterarValor(BigDecimal.ONE);
 				session.persist(parcela);
 			}
 			final var avulso = criarGasto(credito, faturas.get(1), dataCompra, true);
@@ -341,20 +345,11 @@ class GastoRepositoryQueryTest {
 			pix.setNome("Pix");
 			pix.setInstituicaoFinanceira(caixa);
 			session.persist(pix);
-			final var acai = criarGasto(pix, null, inicio, true);
-			acai.setNome("Açaí da Praça");
-			acai.setValor(new BigDecimal("10.50"));
-			final var acaiPlanejado = criarGasto(pix, null, fim, false);
-			acaiPlanejado.setNome("ACAI grande");
-			acaiPlanejado.setValor(new BigDecimal("4.00"));
-			final var acaiForaDoMes = criarGasto(pix, null, fim.plusDays(1), true);
-			acaiForaDoMes.setNome("acai");
-			final var desconto = criarGasto(pix, null, inicio, true);
-			desconto.setNome("Cupom 100% off");
-			final var mercado = criarGasto(pix, null, inicio, true);
-			mercado.setNome("Mercado");
-			mercado.setCategoria("Casa");
-			mercado.setValor(new BigDecimal("50.00"));
+			final var acai = criarGasto(pix, null, inicio, true, "Açaí da Praça", "Teste", new BigDecimal("10.50"));
+			final var acaiPlanejado = criarGasto(pix, null, fim, false, "ACAI grande", "Teste", new BigDecimal("4.00"));
+			final var acaiForaDoMes = criarGasto(pix, null, fim.plusDays(1), true, "acai", "Teste", BigDecimal.ONE);
+			final var desconto = criarGasto(pix, null, inicio, true, "Cupom 100% off", "Teste", BigDecimal.ONE);
+			final var mercado = criarGasto(pix, null, inicio, true, "Mercado", "Casa", new BigDecimal("50.00"));
 			for (final var gasto : List.of(acai, acaiPlanejado, acaiForaDoMes, desconto, mercado)) {
 				session.persist(gasto);
 			}
@@ -420,14 +415,16 @@ class GastoRepositoryQueryTest {
 	}
 
 	private Gasto criarGasto(MetodoPagamento metodo, Fatura fatura, LocalDate data, boolean realizado) {
-		final var gasto = new Gasto();
-		gasto.setNome(UUID.randomUUID().toString());
-		gasto.setCategoria("Teste");
-		gasto.setValor(BigDecimal.ONE);
-		gasto.setMetodoPagamento(metodo);
-		gasto.setFatura(fatura);
-		gasto.setData(data);
-		gasto.setRealizado(realizado);
+		return criarGasto(metodo, fatura, data, realizado, UUID.randomUUID().toString(), "Teste", BigDecimal.ONE);
+	}
+
+	private Gasto criarGasto(
+			MetodoPagamento metodo, Fatura fatura, LocalDate data, boolean realizado,
+			String nome, String categoria, BigDecimal valor) {
+
+		final var gasto = new Gasto(new DadosGasto(data, nome, valor, categoria, null, realizado, null));
+		gasto.pagarCom(metodo, fatura);
+
 		return gasto;
 	}
 

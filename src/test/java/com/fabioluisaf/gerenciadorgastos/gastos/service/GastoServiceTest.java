@@ -130,8 +130,7 @@ class GastoServiceTest {
 	@Test
 	void impedeAlteracaoEExclusaoDeParcelaPeloCrudDeGastos() {
 		final var id = UUID.randomUUID();
-		final var parcela = new Gasto();
-		parcela.setCompraParcelada(new CompraParcelada());
+		final var parcela = Gasto.parcela(new CompraParcelada(), 1);
 		when(repository.findById(id)).thenReturn(Optional.of(parcela));
 		assertThrows(ParcelaOperacaoInvalidaException.class, () -> service.atualizar(id, null));
 		assertThrows(ParcelaOperacaoInvalidaException.class, () -> service.excluir(id));

@@ -169,7 +169,7 @@ class GrupoPlanejadoControllerTest {
 			final CriarGastoBody body = invocacao.getArgument(0);
 			final var gasto = body.toEntity();
 			gasto.setId(UUID.randomUUID());
-			gasto.setMetodoPagamento(metodo);
+			gasto.pagarCom(metodo, null);
 
 			return gasto;
 		});
@@ -201,7 +201,7 @@ class GrupoPlanejadoControllerTest {
 			final var gasto = body.toEntity();
 			final var pix = MetodoPagamento.criar(TipoMetodoPagamento.PIX, null, null);
 			pix.setInstituicaoFinanceira(InstituicoesTeste.caixa());
-			gasto.setMetodoPagamento(pix);
+			gasto.pagarCom(pix, null);
 
 			return gasto;
 		});

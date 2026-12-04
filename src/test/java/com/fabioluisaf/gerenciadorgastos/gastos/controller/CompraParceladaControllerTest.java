@@ -69,19 +69,14 @@ class CompraParceladaControllerTest {
 		compra = new CompraParcelada(new BigDecimal("100.00"));
 		compra.setId(id);
 		for (int numero = 2; numero >= 1; numero--) {
-			final var parcela = new Gasto();
+			final var parcela = Gasto.parcela(compra, numero);
 			parcela.setId(UUID.randomUUID());
-			parcela.setNumeroParcela(numero);
-			parcela.setData(LocalDate.of(2026, numero, 1));
-			parcela.setNome("Compra");
-			parcela.setValor(new BigDecimal("50.00"));
-			parcela.setCategoria("Casa");
-			parcela.setMetodoPagamento(metodoPagamento);
 			final var fatura = new Fatura(metodoPagamento, LocalDate.of(2026, numero + 1, 10), null);
 			fatura.setId(UUID.randomUUID());
-			parcela.setFatura(fatura);
-			parcela.setDescricao("Descricao");
-			parcela.setRealizado(true);
+			parcela.aplicarDadosDaCompra(
+					LocalDate.of(2026, numero, 1), "Compra", "Casa", metodoPagamento, fatura, "Descricao"
+			);
+			parcela.alterarValor(new BigDecimal("50.00"));
 			compra.getParcelas().add(parcela);
 		}
 		final var presenter = new ApiResponsePresenter(new ApiProperties("v1"), Clock.systemUTC());

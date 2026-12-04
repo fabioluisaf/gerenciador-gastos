@@ -20,12 +20,10 @@ import jakarta.persistence.PreUpdate;
 import jakarta.persistence.Table;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
-import lombok.Setter;
 
 @Entity
 @Table(name = "gastos")
 @Getter
-@Setter
 @NoArgsConstructor
 public class Gasto extends EntidadeDaConta {
 
@@ -71,6 +69,57 @@ public class Gasto extends EntidadeDaConta {
 
 	@Column(name = "grupo_planejamento")
 	private String grupoPlanejamento;
+
+	public Gasto(DadosGasto dados) {
+		alterar(dados);
+	}
+
+	public static Gasto parcela(CompraParcelada compra, int numero) {
+		final var parcela = new Gasto();
+
+		parcela.realizado = true;
+		parcela.compraParcelada = compra;
+		parcela.numeroParcela = numero;
+
+		return parcela;
+	}
+
+	public void alterar(DadosGasto dados) {
+		data = dados.data();
+		nome = dados.nome();
+		valor = dados.valor();
+		categoria = dados.categoria();
+		descricao = dados.descricao();
+		realizado = dados.realizado();
+		grupoPlanejamento = dados.grupoPlanejamento();
+	}
+
+	public void aplicarDadosDaCompra(
+			LocalDate data, String nome, String categoria, MetodoPagamento metodo, Fatura fatura, String descricao) {
+
+		this.data = data;
+		this.nome = nome;
+		this.categoria = categoria;
+		this.descricao = descricao;
+		pagarCom(metodo, fatura);
+	}
+
+	public void pagarCom(MetodoPagamento metodo, Fatura fatura) {
+		metodoPagamento = metodo;
+		this.fatura = fatura;
+	}
+
+	public void alterarValor(BigDecimal valor) {
+		this.valor = valor;
+	}
+
+	public void marcarRealizado(boolean realizado) {
+		this.realizado = realizado;
+	}
+
+	public void marcarLancadoAutomaticamente() {
+		lancadoAutomaticamente = true;
+	}
 
 	@PrePersist
 	@PreUpdate

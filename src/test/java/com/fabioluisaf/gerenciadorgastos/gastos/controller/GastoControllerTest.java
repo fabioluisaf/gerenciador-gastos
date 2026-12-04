@@ -52,6 +52,7 @@ import com.fabioluisaf.gerenciadorgastos.gastos.dto.response.totalizacao.TotalCa
 import com.fabioluisaf.gerenciadorgastos.gastos.dto.response.totalizacao.TotalGastosResponse;
 import com.fabioluisaf.gerenciadorgastos.gastos.dto.response.totalizacao.TotalMetodoPagamentoResponse;
 import com.fabioluisaf.gerenciadorgastos.gastos.dto.response.totalizacao.UsoCategoriaResponse;
+import com.fabioluisaf.gerenciadorgastos.gastos.model.DadosGasto;
 import com.fabioluisaf.gerenciadorgastos.gastos.model.Gasto;
 import com.fabioluisaf.gerenciadorgastos.gastos.model.pagamento.InstituicoesTeste;
 import com.fabioluisaf.gerenciadorgastos.gastos.model.pagamento.MetodoPagamento;
@@ -85,15 +86,11 @@ class GastoControllerTest {
 		metodoPagamento.setId(metodoPagamentoId);
 		metodoPagamento.setInstituicaoFinanceira(InstituicoesTeste.caixa());
 		metodoPagamento.setNome("Debito Caixa");
-		gasto = new Gasto();
+		gasto = new Gasto(new DadosGasto(
+				LocalDate.of(2026, 2, 15), "Mercado", new BigDecimal("25.50"), "Alimentacao", null, false, null
+		));
 		gasto.setId(id);
-		gasto.setData(LocalDate.of(2026, 2, 15));
-		gasto.setNome("Mercado");
-		gasto.setValor(new BigDecimal("25.50"));
-		gasto.setCategoria("Alimentacao");
-		gasto.setMetodoPagamento(metodoPagamento);
-		gasto.setDescricao(null);
-		gasto.setRealizado(false);
+		gasto.pagarCom(metodoPagamento, null);
 		final var validator = new LocalValidatorFactoryBean();
 		validator.afterPropertiesSet();
 		final var presenter = new ApiResponsePresenter(new ApiProperties("v1"), Clock.systemUTC());
@@ -398,7 +395,7 @@ class GastoControllerTest {
 			final var request = invocation.getArgument(0, CriarGastoBody.class);
 			final var entidade = request.toEntity();
 			entidade.setId(id);
-			entidade.setMetodoPagamento(metodoPagamento);
+			entidade.pagarCom(metodoPagamento, null);
 
 			return entidade;
 		});
@@ -437,7 +434,7 @@ class GastoControllerTest {
 			final var request = invocation.getArgument(0, CriarGastoBody.class);
 			final var entidade = request.toEntity();
 			entidade.setId(id);
-			entidade.setMetodoPagamento(metodoPagamento);
+			entidade.pagarCom(metodoPagamento, null);
 			return entidade;
 		});
 		mvc.perform(post("/gastos").contentType(MediaType.APPLICATION_JSON).content("""
@@ -472,7 +469,7 @@ class GastoControllerTest {
 			final var request = invocation.getArgument(0, CriarGastoBody.class);
 			final var entidade = request.toEntity();
 			entidade.setId(id);
-			entidade.setMetodoPagamento(metodoPagamento);
+			entidade.pagarCom(metodoPagamento, null);
 			return entidade;
 		});
 
@@ -510,15 +507,12 @@ class GastoControllerTest {
 		when(service.buscarPorId(id)).thenReturn(gasto);
 		when(service.atualizar(eq(id), any())).thenAnswer(invocation -> {
 			final var request = invocation.getArgument(1, AtualizarGastoBody.class);
-			final var atualizado = new Gasto();
+			final var atualizado = new Gasto(new DadosGasto(
+					request.data(), request.nome(), request.valor(), request.categoria(),
+					request.descricao(), request.realizado(), null
+			));
 			atualizado.setId(id);
-			atualizado.setData(request.data());
-			atualizado.setNome(request.nome());
-			atualizado.setValor(request.valor());
-			atualizado.setCategoria(request.categoria());
-			atualizado.setMetodoPagamento(metodoPagamento);
-			atualizado.setDescricao(request.descricao());
-			atualizado.setRealizado(request.realizado());
+			atualizado.pagarCom(metodoPagamento, null);
 
 			return atualizado;
 		});

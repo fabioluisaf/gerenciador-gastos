@@ -46,13 +46,7 @@ public class ParcelamentoComponent {
 
 	public void gerarParcelas(CompraParcelada compra, int quantidade) {
 		for (int indice = 0; indice < quantidade; indice++) {
-			final var parcela = new Gasto();
-
-			parcela.setRealizado(true);
-			parcela.setCompraParcelada(compra);
-			parcela.setNumeroParcela(indice + 1);
-
-			compra.getParcelas().add(parcela);
+			compra.getParcelas().add(Gasto.parcela(compra, indice + 1));
 		}
 
 		recalcularValores(compra);
@@ -66,7 +60,7 @@ public class ParcelamentoComponent {
 				.subtract(valorParcela.multiply(BigDecimal.valueOf(quantidade - 1L)));
 
 		for (final var parcela : compra.getParcelas()) {
-			parcela.setValor(parcela.getNumeroParcela() == 1 ? valorPrimeiraParcela : valorParcela);
+			parcela.alterarValor(parcela.getNumeroParcela() == 1 ? valorPrimeiraParcela : valorParcela);
 		}
 	}
 
@@ -86,12 +80,8 @@ public class ParcelamentoComponent {
 
 		for (final var parcela : compra.getParcelas()) {
 			final var indice = parcela.getNumeroParcela() - 1;
-			parcela.setData(dataInicial);
-			parcela.setNome(nome);
-			parcela.setCategoria(categoria);
-			parcela.setMetodoPagamento(metodo);
-			parcela.setFatura(faturas.get(indice));
-			parcela.setDescricao(descricao);
+
+			parcela.aplicarDadosDaCompra(dataInicial, nome, categoria, metodo, faturas.get(indice), descricao);
 		}
 	}
 
@@ -101,7 +91,7 @@ public class ParcelamentoComponent {
 		}
 
 		for (final var parcela : compra.getParcelas()) {
-			parcela.setValor(valores.get(parcela.getNumeroParcela() - 1));
+			parcela.alterarValor(valores.get(parcela.getNumeroParcela() - 1));
 		}
 	}
 }
