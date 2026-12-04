@@ -27,7 +27,6 @@ import com.fabioluisaf.gerenciadorgastos.recorrentes.dto.RecorrenteResponse;
 import com.fabioluisaf.gerenciadorgastos.recorrentes.dto.SalvarRecorrenteBody;
 import com.fabioluisaf.gerenciadorgastos.recorrentes.dto.SugestaoResponse;
 import com.fabioluisaf.gerenciadorgastos.recorrentes.dto.VincularOcorrenciaBody;
-import com.fabioluisaf.gerenciadorgastos.recorrentes.exception.RecorrenteInvalidoException;
 import com.fabioluisaf.gerenciadorgastos.recorrentes.model.GastoRecorrente;
 import com.fabioluisaf.gerenciadorgastos.recorrentes.service.OcorrenciaRecorrenteService;
 import com.fabioluisaf.gerenciadorgastos.recorrentes.service.RecorrenteService;
@@ -42,8 +41,6 @@ import lombok.RequiredArgsConstructor;
 @RequestMapping("/recorrentes")
 @RequiredArgsConstructor
 public class RecorrenteController {
-
-	private static final int ANOS_MAXIMOS = 10;
 
 	private final RecorrenteService service;
 	private final OcorrenciaRecorrenteService ocorrenciaService;
@@ -99,12 +96,8 @@ public class RecorrenteController {
 			@RequestParam @DateTimeFormat(iso = ISO.DATE) LocalDate inicio,
 			@RequestParam @DateTimeFormat(iso = ISO.DATE) LocalDate fim) {
 
-		if (fim.isBefore(inicio) || fim.isAfter(inicio.plusYears(ANOS_MAXIMOS))) {
-			throw new RecorrenteInvalidoException("INTERVALO_INVALIDO");
-		}
-
 		return presenter.apresentar(
-				service.listarPendentes(inicio, fim).stream().map(OcorrenciaPendenteResponse::from).toList());
+				service.consultarPendentes(inicio, fim).stream().map(OcorrenciaPendenteResponse::from).toList());
 	}
 
 	@GetMapping("/{id}/ocorrencias")

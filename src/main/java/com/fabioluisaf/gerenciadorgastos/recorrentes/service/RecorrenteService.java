@@ -21,6 +21,7 @@ import com.fabioluisaf.gerenciadorgastos.recorrentes.dto.SalvarRecorrenteBody;
 import com.fabioluisaf.gerenciadorgastos.recorrentes.exception.RecorrenteInvalidoException;
 import com.fabioluisaf.gerenciadorgastos.recorrentes.model.GastoRecorrente;
 import com.fabioluisaf.gerenciadorgastos.recorrentes.model.OcorrenciaRecorrente;
+import com.fabioluisaf.gerenciadorgastos.recorrentes.model.SituacaoRecorrente;
 import com.fabioluisaf.gerenciadorgastos.recorrentes.repository.GastoRecorrenteRepository;
 import com.fabioluisaf.gerenciadorgastos.recorrentes.repository.OcorrenciaRecorrenteRepository;
 import com.fabioluisaf.gerenciadorgastos.shared.texto.Textos;
@@ -32,6 +33,8 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
 public class RecorrenteService {
+
+	private static final int ANOS_MAXIMOS_CONSULTA = 10;
 
 	private final GastoRecorrenteRepository recorrenteRepository;
 	private final OcorrenciaRecorrenteRepository ocorrenciaRepository;
@@ -47,14 +50,16 @@ public class RecorrenteService {
 				.collect(groupingBy(ocorrencia -> ocorrencia.getRecorrente().getId()));
 
 		return recorrenteRepository.findAllByOrderByNome().stream()
-				.map(recorrente -> RecorrenteResponse.from(
-						recorrente, ocorrencias.getOrDefault(recorrente.getId(), List.of()), hoje))
+				.map(recorrente -> RecorrenteResponse.from(recorrente,
+						SituacaoRecorrente.de(recorrente, ocorrencias.getOrDefault(recorrente.getId(), List.of()), hoje)))
 				.toList();
 	}
 
 	public RecorrenteResponse detalhar(UUID id) {
-		return RecorrenteResponse.from(
-				buscarPorId(id), ocorrenciaRepository.listarPorRecorrente(id), LocalDate.now(relogio));
+		final var recorrente = buscarPorId(id);
+
+		return RecorrenteResponse.from(recorrente,
+				SituacaoRecorrente.de(recorrente, ocorrenciaRepository.listarPorRecorrente(id), LocalDate.now(relogio)));
 	}
 
 	public List<OcorrenciaRecorrente> listarResolvidas(UUID id) {
@@ -62,6 +67,14 @@ public class RecorrenteService {
 		return ocorrenciaRepository.listarPorRecorrente(id).stream()
 				.filter(OcorrenciaRecorrente::isResolvida)
 				.toList();
+	}
+
+	public List<OcorrenciaPendente> consultarPendentes(LocalDate inicio, LocalDate fim) {
+		if (fim.isBefore(inicio) || fim.isAfter(inicio.plusYears(ANOS_MAXIMOS_CONSULTA))) {
+			throw new RecorrenteInvalidoException("INTERVALO_INVALIDO");
+		}
+
+		return listarPendentes(inicio, fim);
 	}
 
 	public List<OcorrenciaPendente> listarPendentes(LocalDate inicio, LocalDate fim) {

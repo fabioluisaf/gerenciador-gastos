@@ -269,6 +269,15 @@ class RecorrentesIntegracaoTest {
 	}
 
 	@Test
+	void recusaConsultarPendentesComIntervaloInvertidoOuMaiorQueDezAnos() throws Exception {
+		pendentes("2026-12-31", "2026-12-01").andExpect(status().isBadRequest())
+				.andExpect(jsonPath("$.dados.mensagem").value("INTERVALO_INVALIDO"));
+		pendentes("2026-01-01", "2036-01-02").andExpect(status().isBadRequest())
+				.andExpect(jsonPath("$.dados.mensagem").value("INTERVALO_INVALIDO"));
+		pendentes("2026-01-01", "2036-01-01").andExpect(status().isOk());
+	}
+
+	@Test
 	void mudarAAgendaNaoLancaDeNovoEExcluirMantemOsGastos() throws Exception {
 		final var id = criar("Internet", "99.90", false, "MENSAL", "30/11/2026", true, pix);
 
