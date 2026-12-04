@@ -1,5 +1,8 @@
 # Changelog
 
+## 2.8.1
+- Limpeza interna: as entidades não têm mais setters e mudam por métodos com nome (`alterar`, `pagarCom`, `renomear`…); a regra de acesso à conta saiu do filtro para um service; a situação dos recorrentes saiu da resposta para o modelo; `Optional` no lugar de null em pontos internos; mais testes. Sem mudança na API nem no banco.
+
 ## 2.8.0
 - Os totais do mês (por categoria, por método e o filtrado) somam no planejado os recorrentes pendentes, pela data de referência (no crédito, o vencimento da fatura).
 - Faturas do crédito com recorrente pendente são criadas do início do ano atual até o fim do ano seguinte: ao salvar o recorrente e por um agendamento (30 s depois de subir e a cada 6 h). Sem migração.
