@@ -18,12 +18,10 @@ import jakarta.persistence.OrderColumn;
 import jakarta.persistence.Table;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
-import lombok.Setter;
 
 @Entity
 @Table(name = "grupos_planejados")
 @Getter
-@Setter
 @NoArgsConstructor
 public class GrupoPlanejado extends EntidadeDaConta {
 
@@ -35,6 +33,10 @@ public class GrupoPlanejado extends EntidadeDaConta {
 	@OrderColumn(name = "posicao")
 	@BatchSize(size = 100)
 	private List<ItemGrupoPlanejado> itens = new ArrayList<>();
+
+	public void renomear(String nome) {
+		this.nome = nome;
+	}
 
 	public void substituirItens(List<ItemGrupoPlanejado> novosItens) {
 		itens.clear();

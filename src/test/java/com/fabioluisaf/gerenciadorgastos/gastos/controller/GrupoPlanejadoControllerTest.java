@@ -85,7 +85,7 @@ class GrupoPlanejadoControllerTest {
 	private GrupoPlanejado grupoExistente() {
 		final var grupo = new GrupoPlanejado();
 		grupo.setId(id);
-		grupo.setNome("Contas fixas");
+		grupo.renomear("Contas fixas");
 		grupo.substituirItens(List.of(new ItemGrupoPlanejado("Luz", new BigDecimal("120.00"), "Casa", null)));
 		when(repository.findById(id)).thenReturn(Optional.of(grupo));
 

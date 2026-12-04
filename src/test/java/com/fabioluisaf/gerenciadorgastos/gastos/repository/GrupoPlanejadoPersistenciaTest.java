@@ -29,7 +29,7 @@ class GrupoPlanejadoPersistenciaTest {
 				.setCurrentTenantIdentifierResolver(new ContaFixaTenantResolver());
 		try (final var factory = configuration.buildSessionFactory()) {
 			final var grupo = new GrupoPlanejado();
-			grupo.setNome("Contas fixas");
+			grupo.renomear("Contas fixas");
 			grupo.substituirItens(List.of(item("Luz", "120.00"), item("Agua", "80.50"), item("Gas", "40.00")));
 			factory.inTransaction(session -> session.persist(grupo));
 

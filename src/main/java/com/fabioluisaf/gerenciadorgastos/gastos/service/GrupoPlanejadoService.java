@@ -66,7 +66,7 @@ public class GrupoPlanejadoService {
 	}
 
 	private static void preencher(GrupoPlanejado grupo, SalvarGrupoPlanejadoBody request) {
-		grupo.setNome(request.nome().strip());
+		grupo.renomear(request.nome().strip());
 		grupo.substituirItens(request.itens().stream().map(item -> Objects.requireNonNull(item).toEntity()).toList());
 	}
 }
