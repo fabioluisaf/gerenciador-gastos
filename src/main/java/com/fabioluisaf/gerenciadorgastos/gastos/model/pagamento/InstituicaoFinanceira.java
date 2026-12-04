@@ -7,12 +7,10 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.Table;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
-import lombok.Setter;
 
 @Entity
 @Table(name = "instituicoes_financeiras")
 @Getter
-@Setter
 @NoArgsConstructor
 public class InstituicaoFinanceira extends EntidadeDaConta {
 
@@ -32,6 +30,16 @@ public class InstituicaoFinanceira extends EntidadeDaConta {
 
 	public InstituicaoFinanceira(String nome) {
 		this.nome = nome;
+	}
+
+	public InstituicaoFinanceira(String nome, String cor) {
+		this.nome = nome;
+		this.cor = cor;
+	}
+
+	public void alterar(String nome, String cor) {
+		this.nome = nome;
+		this.cor = cor;
 	}
 
 	public boolean possuiIcone() {

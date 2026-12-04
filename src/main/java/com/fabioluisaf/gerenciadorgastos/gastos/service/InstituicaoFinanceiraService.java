@@ -47,8 +47,7 @@ public class InstituicaoFinanceiraService {
 			throw new InstituicaoFinanceiraExistenteException();
 		}
 
-		final var instituicao = new InstituicaoFinanceira(nome);
-		instituicao.setCor(normalizarCor(request.cor()));
+		final var instituicao = new InstituicaoFinanceira(nome, normalizarCor(request.cor()));
 		aplicarIcone(instituicao, request.icone());
 
 		return instituicaoFinanceiraRepository.save(instituicao);
@@ -62,8 +61,7 @@ public class InstituicaoFinanceiraService {
 			throw new InstituicaoFinanceiraExistenteException();
 		}
 
-		instituicao.setNome(nome);
-		instituicao.setCor(normalizarCor(request.cor()));
+		instituicao.alterar(nome, normalizarCor(request.cor()));
 		aplicarIcone(instituicao, request.icone());
 
 		return instituicaoFinanceiraRepository.save(instituicao);

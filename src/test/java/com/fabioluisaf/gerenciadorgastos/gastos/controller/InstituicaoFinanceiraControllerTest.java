@@ -98,7 +98,7 @@ class InstituicaoFinanceiraControllerTest {
 				.andExpect(jsonPath("$.dados.cor").value("#FF7A00"));
 
 		final var instituicao = existente("Caixa", null, null);
-		instituicao.setCor("#005CA9");
+		instituicao.alterar("Caixa", "#005CA9");
 		mvc.perform(multipart(HttpMethod.PUT, "/instituicoes-financeiras/{id}", instituicao.getId())
 				.param("nome", "Caixa"))
 				.andExpect(status().isOk())
