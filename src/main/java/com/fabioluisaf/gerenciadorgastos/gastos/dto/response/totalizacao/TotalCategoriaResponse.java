@@ -7,4 +7,12 @@ public record TotalCategoriaResponse(
 	BigDecimal realizado,
 	BigDecimal planejado
 ) {
+
+	public static TotalCategoriaResponse soPlanejado(String categoria, BigDecimal planejado) {
+		return new TotalCategoriaResponse(categoria, BigDecimal.ZERO, planejado);
+	}
+
+	public TotalCategoriaResponse somarPlanejado(BigDecimal valor) {
+		return new TotalCategoriaResponse(categoria, realizado, planejado.add(valor));
+	}
 }

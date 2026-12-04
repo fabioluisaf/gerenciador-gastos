@@ -39,6 +39,14 @@ public record FiltroGastos(
 		return new FiltroGastos(inicio, fim, metodoPagamentoIds, categorias, faturaId, nome);
 	}
 
+	public boolean abrange(UUID metodoPagamentoId, String categoria, String nome) {
+		final var metodoAceito = metodoPagamentoIds.isEmpty() || metodoPagamentoIds.contains(metodoPagamentoId);
+		final var categoriaAceita = categorias.isEmpty() || categorias.contains(categoria);
+		final var nomeAceito = this.nome == null || (nome != null && normalizarNome(nome).contains(this.nome));
+
+		return metodoAceito && categoriaAceita && nomeAceito;
+	}
+
 	public static String normalizarNome(String nome) {
 		if (nome == null || nome.isBlank()) {
 			return null;

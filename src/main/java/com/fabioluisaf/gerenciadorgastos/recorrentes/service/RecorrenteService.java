@@ -38,6 +38,7 @@ public class RecorrenteService {
 	private final OcorrenciaRecorrenteService ocorrenciaService;
 	private final MetodoPagamentoService metodoPagamentoService;
 	private final GrupoPlanejadoService grupoPlanejadoService;
+	private final FaturasDosRecorrentes faturasDosRecorrentes;
 	private final Clock relogio;
 
 	public List<RecorrenteResponse> listar() {
@@ -72,6 +73,12 @@ public class RecorrenteService {
 						recorrente, ocorrencias.getOrDefault(recorrente.getId(), List.of()), inicio, fim))
 				.sorted(Comparator.comparing(OcorrenciaPendente::data))
 				.toList();
+	}
+
+	@Transactional
+	public void criarFaturasPrevistas() {
+		faturasDosRecorrentes.criar(
+				listarPendentes(faturasDosRecorrentes.primeiroDia(), faturasDosRecorrentes.ultimoDia()).stream());
 	}
 
 	@Transactional
@@ -138,6 +145,8 @@ public class RecorrenteService {
 
 		final var salvo = recorrenteRepository.saveAndFlush(recorrente);
 		ocorrenciaService.lancarAutomaticas(salvo, hoje);
+		faturasDosRecorrentes.criar(listarPendentes(salvo, ocorrenciaRepository.listarPorRecorrente(salvo.getId()),
+				faturasDosRecorrentes.primeiroDia(), faturasDosRecorrentes.ultimoDia()));
 
 		return salvo;
 	}

@@ -6,4 +6,8 @@ public record TotalGastosResponse(
 	BigDecimal realizado,
 	BigDecimal planejado
 ) {
+
+	public TotalGastosResponse somarPlanejado(BigDecimal valor) {
+		return new TotalGastosResponse(realizado, planejado.add(valor));
+	}
 }

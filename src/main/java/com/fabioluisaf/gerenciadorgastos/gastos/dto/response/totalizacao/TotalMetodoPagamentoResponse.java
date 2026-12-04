@@ -4,6 +4,7 @@ import java.math.BigDecimal;
 import java.util.UUID;
 
 import com.fabioluisaf.gerenciadorgastos.gastos.dto.response.comum.InstituicaoFinanceiraResponse;
+import com.fabioluisaf.gerenciadorgastos.gastos.model.pagamento.MetodoPagamento;
 import com.fabioluisaf.gerenciadorgastos.gastos.model.pagamento.TipoMetodoPagamento;
 
 public record TotalMetodoPagamentoResponse(
@@ -22,5 +23,16 @@ public record TotalMetodoPagamentoResponse(
 		this(metodoPagamentoId,
 				new InstituicaoFinanceiraResponse(instituicaoId, instituicaoNome, instituicaoPossuiIcone, instituicaoCor),
 				tipo, nome, realizado, planejado);
+	}
+
+	public static TotalMetodoPagamentoResponse soPlanejado(MetodoPagamento metodo, BigDecimal planejado) {
+		return new TotalMetodoPagamentoResponse(metodo.getId(),
+				InstituicaoFinanceiraResponse.from(metodo.getInstituicaoFinanceira()),
+				metodo.getTipo(), metodo.getNome(), BigDecimal.ZERO, planejado);
+	}
+
+	public TotalMetodoPagamentoResponse somarPlanejado(BigDecimal valor) {
+		return new TotalMetodoPagamentoResponse(
+				metodoPagamentoId, instituicaoFinanceira, tipo, nome, realizado, planejado.add(valor));
 	}
 }

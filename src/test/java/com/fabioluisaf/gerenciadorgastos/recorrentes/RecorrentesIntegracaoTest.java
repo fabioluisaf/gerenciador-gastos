@@ -27,6 +27,7 @@ import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.test.web.servlet.request.AbstractMockHttpServletRequestBuilder;
 
 import com.fabioluisaf.gerenciadorgastos.contas.identidade.TailscaleProvedorIdentidade;
+import com.fabioluisaf.gerenciadorgastos.recorrentes.service.FaturasPrevistasAgendado;
 import com.fabioluisaf.gerenciadorgastos.recorrentes.service.LancamentoAutomaticoAgendado;
 
 import tools.jackson.databind.ObjectMapper;
@@ -64,6 +65,9 @@ class RecorrentesIntegracaoTest {
 
 	@Autowired
 	private LancamentoAutomaticoAgendado agendado;
+
+	@Autowired
+	private FaturasPrevistasAgendado faturasPrevistas;
 
 	private String login;
 	private String pix;
@@ -355,6 +359,46 @@ class RecorrentesIntegracaoTest {
 	}
 
 	@Test
+	void totaisDoMesSomamOsRecorrentesPendentesAosPlanejadosSemRepetirOLancado() throws Exception {
+		final var internet = criar("Internet", "100", false, "MENSAL", "05/12/2026", false, pix);
+		criar("Streaming", "40", false, "MENSAL", "10/12/2026", false, credito);
+		criarGasto("Presente", "20/12/2026", false);
+
+		totais("/gastos/totais/categoria")
+				.andExpect(jsonPath("$.dados[*].categoria", contains("Casa")))
+				.andExpect(jsonPath("$.dados[0].realizado").value(0))
+				.andExpect(jsonPath("$.dados[0].planejado").value(190.0));
+		totais("/gastos/totais/metodo-pagamento")
+				.andExpect(jsonPath("$.dados[*].nome", contains("Pix", "Cartão")))
+				.andExpect(jsonPath("$.dados[*].planejado", contains(150.0, 40.0)));
+		totais("/gastos/totais", "nome", "stream").andExpect(jsonPath("$.dados.planejado").value(40.0));
+
+		lancar(internet, "2026-12-05", "100", "05/12/2026").andExpect(status().isCreated());
+
+		totais("/gastos/totais")
+				.andExpect(jsonPath("$.dados.realizado").value(100.0))
+				.andExpect(jsonPath("$.dados.planejado").value(190.0));
+	}
+
+	@Test
+	void criaAsFaturasDosRecorrentesNoCreditoAteOFimDoAnoSeguinte() throws Exception {
+		criar("Streaming", "40", false, "MENSAL", "10/12/2026", false, credito);
+		criar("Internet", "100", false, "MENSAL", "05/12/2026", false, pix);
+
+		faturas()
+				.andExpect(jsonPath("$.dados", hasSize(13)))
+				.andExpect(jsonPath("$.dados[0].dataFechamento").value("2026-12-14"))
+				.andExpect(jsonPath("$.dados[12].dataFechamento").value("2027-12-14"));
+
+		relogio.irPara("2027-01-15");
+		faturasPrevistas.criar();
+
+		faturas()
+				.andExpect(jsonPath("$.dados", hasSize(25)))
+				.andExpect(jsonPath("$.dados[24].dataFechamento").value("2028-12-14"));
+	}
+
+	@Test
 	void sugerePeloHistoricoEParaDeSugerirDepoisDeCadastrar() throws Exception {
 		for (final var mes : new String[] { "06", "07", "08", "09", "10", "11" }) {
 			criarGasto("Spotify", "12/" + mes + "/2026", true);
@@ -429,6 +473,19 @@ class RecorrentesIntegracaoTest {
 	private ResultActions vincular(String id, String data, String gasto) throws Exception {
 		return mvc.perform(como(put("/recorrentes/" + id + "/ocorrencias/" + data + "/vinculo"))
 				.contentType(MediaType.APPLICATION_JSON).content("{\"gastoId\":\"" + gasto + "\"}"));
+	}
+
+	private ResultActions totais(String caminho, String... filtro) throws Exception {
+		final var requisicao = como(get(caminho)).param("inicio", "2026-12-01").param("fim", "2026-12-31");
+		if (filtro.length == 2) {
+			requisicao.param(filtro[0], filtro[1]);
+		}
+
+		return mvc.perform(requisicao).andExpect(status().isOk());
+	}
+
+	private ResultActions faturas() throws Exception {
+		return mvc.perform(como(get("/faturas/cartao/" + credito)).param("size", "50")).andExpect(status().isOk());
 	}
 
 	private ResultActions pendentes(String inicio, String fim) throws Exception {

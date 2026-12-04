@@ -15,7 +15,6 @@ import org.springframework.transaction.annotation.Transactional;
 import com.fabioluisaf.gerenciadorgastos.gastos.model.Gasto;
 import com.fabioluisaf.gerenciadorgastos.gastos.model.pagamento.TipoMetodoPagamento;
 import com.fabioluisaf.gerenciadorgastos.gastos.repository.GastoRepository;
-import com.fabioluisaf.gerenciadorgastos.gastos.service.FaturaService;
 import com.fabioluisaf.gerenciadorgastos.recorrentes.dto.PrevisaoMensalResponse;
 import com.fabioluisaf.gerenciadorgastos.recorrentes.dto.PrevisaoMensalResponse.ItemPlanejado;
 import com.fabioluisaf.gerenciadorgastos.recorrentes.dto.PrevisaoMensalResponse.ItemRecorrente;
@@ -29,11 +28,9 @@ import lombok.RequiredArgsConstructor;
 public class PrevisaoService {
 
 	private static final int MESES_MAXIMOS = 24;
-	private static final int MESES_ATE_O_VENCIMENTO = 3;
 
 	private final GastoRepository gastoRepository;
-	private final RecorrenteService recorrenteService;
-	private final FaturaService faturaService;
+	private final RecorrentesPrevistos recorrentesPrevistos;
 	private final Clock relogio;
 
 	public List<PrevisaoMensalResponse> prever(int meses) {
@@ -44,7 +41,7 @@ public class PrevisaoService {
 		final var primeiro = YearMonth.now(relogio);
 		final var ultimo = primeiro.plusMonths(meses - 1L);
 		final var gastos = gastoRepository.listarNoIntervalo(primeiro.atDay(1), ultimo.atEndOfMonth());
-		final var recorrentes = listarRecorrentes(primeiro, ultimo);
+		final var recorrentes = recorrentesPrevistos.listarPorReferencia(primeiro.atDay(1), ultimo.atEndOfMonth());
 
 		return IntStream.range(0, meses)
 				.mapToObj(primeiro::plusMonths)
@@ -60,21 +57,9 @@ public class PrevisaoService {
 
 		return new PrevisaoDetalhada(
 				gastoRepository.listarNoIntervalo(periodo.atDay(1), periodo.atEndOfMonth()),
-				listarRecorrentes(periodo, periodo).stream()
-						.filter(previsto -> previsto.periodo().equals(periodo))
+				recorrentesPrevistos.listarPorReferencia(periodo.atDay(1), periodo.atEndOfMonth()).stream()
 						.map(RecorrentePrevisto::pendente)
 						.toList());
-	}
-
-	private List<RecorrentePrevisto> listarRecorrentes(YearMonth primeiro, YearMonth ultimo) {
-		final var vencimentos = faturaService.calcularVencimentos();
-
-		return recorrenteService
-				.listarPendentes(primeiro.minusMonths(MESES_ATE_O_VENCIMENTO).atDay(1), ultimo.atEndOfMonth())
-				.stream()
-				.map(pendente -> new RecorrentePrevisto(pendente, YearMonth.from(
-						vencimentos.dataReferencia(pendente.recorrente().getMetodoPagamento(), pendente.data()))))
-				.toList();
 	}
 
 	private static PrevisaoMensalResponse resumir(
@@ -96,7 +81,7 @@ public class PrevisaoService {
 				.toList();
 		final var itens = recorrentes.stream()
 				.filter(previsto -> previsto.periodo().equals(periodo))
-				.map(RecorrentePrevisto::item)
+				.map(PrevisaoService::item)
 				.toList();
 		final var recorrente = itens.stream().map(ItemRecorrente::valor).reduce(BigDecimal.ZERO, BigDecimal::add);
 
@@ -116,13 +101,11 @@ public class PrevisaoService {
 				: gasto.getData();
 	}
 
-	private record RecorrentePrevisto(OcorrenciaPendente pendente, YearMonth periodo) {
+	private static ItemRecorrente item(RecorrentePrevisto previsto) {
+		final var pendente = previsto.pendente();
+		final var recorrente = pendente.recorrente();
 
-		ItemRecorrente item() {
-			final var recorrente = pendente.recorrente();
-
-			return new ItemRecorrente(recorrente.getNome(), recorrente.getDescricao(), pendente.data(),
-					recorrente.getValor(), recorrente.isValorEstimado(), recorrente.getFrequencia());
-		}
+		return new ItemRecorrente(recorrente.getNome(), recorrente.getDescricao(), pendente.data(),
+				recorrente.getValor(), recorrente.isValorEstimado(), recorrente.getFrequencia());
 	}
 }

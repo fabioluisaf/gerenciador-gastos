@@ -1,6 +1,10 @@
 package com.fabioluisaf.gerenciadorgastos.gastos.service;
 
+import java.math.BigDecimal;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.function.BinaryOperator;
+import java.util.function.Function;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -21,6 +25,7 @@ import com.fabioluisaf.gerenciadorgastos.gastos.model.Gasto;
 import com.fabioluisaf.gerenciadorgastos.gastos.repository.FiltroGastos;
 import com.fabioluisaf.gerenciadorgastos.gastos.repository.GastoRepository;
 import com.fabioluisaf.gerenciadorgastos.gastos.repository.GastoSpecifications;
+import com.fabioluisaf.gerenciadorgastos.shared.paginacao.Paginas;
 
 import lombok.RequiredArgsConstructor;
 
@@ -30,6 +35,7 @@ import lombok.RequiredArgsConstructor;
 public class GastoConsultaService {
 
 	private final GastoRepository gastoRepository;
+	private final PlanejadosPrevistos planejadosPrevistos;
 
 	public List<PeriodoComGastosResponse> listarPeriodosRealizados(FiltrarPeriodosUrlParams filtros) {
 		return gastoRepository.listarPeriodosRealizados(filtroDePeriodos(filtros));
@@ -61,18 +67,51 @@ public class GastoConsultaService {
 	public Page<TotalCategoriaResponse> totalizarPorCategoria(
 			BuscarGastosPorIntervaloUrlParams request, Pageable pageable) {
 
-		return gastoRepository.totalizarPorCategoria(request.inicio(), request.fim(), pageable);
+		final var totais = gastoRepository.totalizarPorCategoria(request.inicio(), request.fim(), semPaginas(pageable));
+
+		return somarPrevistos(totais, request, pageable, TotalCategoriaResponse::categoria,
+				previsto -> TotalCategoriaResponse.soPlanejado(previsto.categoria(), previsto.valor()),
+				(total, previsto) -> total.somarPlanejado(previsto.planejado()));
 	}
 
 	public Page<TotalMetodoPagamentoResponse> totalizarPorMetodoPagamento(
 			BuscarGastosPorIntervaloUrlParams request, Pageable pageable) {
 
-		return gastoRepository.totalizarPorMetodoPagamento(request.inicio(), request.fim(), pageable);
+		final var totais = gastoRepository.totalizarPorMetodoPagamento(
+				request.inicio(), request.fim(), semPaginas(pageable));
+
+		return somarPrevistos(totais, request, pageable, TotalMetodoPagamentoResponse::metodoPagamentoId,
+				previsto -> TotalMetodoPagamentoResponse.soPlanejado(previsto.metodoPagamento(), previsto.valor()),
+				(total, previsto) -> total.somarPlanejado(previsto.planejado()));
 	}
 
 	public TotalGastosResponse totalizar(FiltrarTotaisUrlParams filtros) {
-		return gastoRepository.totalizar(FiltroGastos.de(filtros.inicio(), filtros.fim(),
-				filtros.metodoPagamentoId(), filtros.categoria(), null).comNome(filtros.nome()));
+		final var filtro = FiltroGastos.de(filtros.inicio(), filtros.fim(),
+				filtros.metodoPagamentoId(), filtros.categoria(), null).comNome(filtros.nome());
+		final var previsto = planejadosPrevistos.listar(filtro.inicio(), filtro.fim()).stream()
+				.filter(planejado -> filtro.abrange(
+						planejado.metodoPagamento().getId(), planejado.categoria(), planejado.nome()))
+				.map(PlanejadoPrevisto::valor)
+				.reduce(BigDecimal.ZERO, BigDecimal::add);
+
+		return gastoRepository.totalizar(filtro).somarPlanejado(previsto);
+	}
+
+	private <T> Page<T> somarPrevistos(
+			Page<T> totais, BuscarGastosPorIntervaloUrlParams request, Pageable pageable,
+			Function<T, Object> chave, Function<PlanejadoPrevisto, T> paraTotal, BinaryOperator<T> somar) {
+
+		final var porChave = new LinkedHashMap<Object, T>();
+		totais.forEach(total -> porChave.put(chave.apply(total), total));
+		planejadosPrevistos.listar(request.inicio(), request.fim()).stream()
+				.map(paraTotal)
+				.forEach(total -> porChave.merge(chave.apply(total), total, somar));
+
+		return Paginas.paginar(List.copyOf(porChave.values()), pageable);
+	}
+
+	private static Pageable semPaginas(Pageable pageable) {
+		return Pageable.unpaged(pageable.getSort());
 	}
 
 	public List<UsoCategoriaResponse> listarCategorias() {

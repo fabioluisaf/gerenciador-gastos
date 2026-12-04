@@ -1,5 +1,6 @@
 package com.fabioluisaf.gerenciadorgastos.gastos.service;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
@@ -18,17 +19,22 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.domain.Specification;
 
 import com.fabioluisaf.gerenciadorgastos.gastos.dto.response.comum.InstituicaoFinanceiraResponse;
 import com.fabioluisaf.gerenciadorgastos.gastos.dto.request.consulta.BuscarGastosPorIntervaloUrlParams;
 import com.fabioluisaf.gerenciadorgastos.gastos.dto.request.consulta.FiltrarGastosUrlParams;
 import com.fabioluisaf.gerenciadorgastos.gastos.dto.request.consulta.FiltrarPeriodosUrlParams;
+import com.fabioluisaf.gerenciadorgastos.gastos.dto.request.consulta.FiltrarTotaisUrlParams;
 import com.fabioluisaf.gerenciadorgastos.gastos.dto.response.listagem.PeriodoComGastosResponse;
 import com.fabioluisaf.gerenciadorgastos.gastos.dto.response.totalizacao.TotalCategoriaResponse;
+import com.fabioluisaf.gerenciadorgastos.gastos.dto.response.totalizacao.TotalGastosResponse;
 import com.fabioluisaf.gerenciadorgastos.gastos.dto.response.totalizacao.TotalMetodoPagamentoResponse;
 import com.fabioluisaf.gerenciadorgastos.gastos.model.Gasto;
 import com.fabioluisaf.gerenciadorgastos.gastos.model.pagamento.InstituicoesTeste;
+import com.fabioluisaf.gerenciadorgastos.gastos.model.pagamento.MetodoPagamento;
 import com.fabioluisaf.gerenciadorgastos.gastos.model.pagamento.TipoMetodoPagamento;
 import com.fabioluisaf.gerenciadorgastos.gastos.repository.FiltroGastos;
 import com.fabioluisaf.gerenciadorgastos.gastos.repository.GastoRepository;
@@ -37,6 +43,7 @@ class GastoConsultaServiceTest {
 
 	private GastoRepository repository;
 	private FaturaService faturaService;
+	private PlanejadosPrevistos planejadosPrevistos;
 	private GastoConsultaService service;
 	private UUID metodoPagamentoId;
 
@@ -44,7 +51,8 @@ class GastoConsultaServiceTest {
 	void configurar() {
 		repository = mock(GastoRepository.class);
 		faturaService = mock(FaturaService.class);
-		service = new GastoConsultaService(repository);
+		planejadosPrevistos = mock(PlanejadosPrevistos.class);
+		service = new GastoConsultaService(repository, planejadosPrevistos);
 		metodoPagamentoId = UUID.randomUUID();
 	}
 
@@ -78,25 +86,57 @@ class GastoConsultaServiceTest {
 	}
 
 	@Test
-	void totalizaIntervaloComPaginacaoDosGrupos() {
+	void somaOsRecorrentesPrevistosAosPlanejadosEPaginaDepoisDaSoma() {
 		final var request = new BuscarGastosPorIntervaloUrlParams(
-				LocalDate.of(2026, 11, 25), LocalDate.of(2026, 12, 5));
-		final var pageable = PageRequest.of(1, 2);
-		final var categorias = new PageImpl<>(List.of(
-				new TotalCategoriaResponse("Casa", new BigDecimal("10.50"), new BigDecimal("20.75"))
-		), pageable, 3);
-		final var metodos = new PageImpl<>(List.of(
+				LocalDate.of(2026, 12, 1), LocalDate.of(2026, 12, 31));
+		final var sort = Sort.by("categoria");
+		final var todos = Pageable.unpaged(sort);
+		final var pix = metodo(metodoPagamentoId, "Pix Caixa");
+		final var nubank = metodo(UUID.randomUUID(), "Pix Nubank");
+		when(repository.totalizarPorCategoria(request.inicio(), request.fim(), todos)).thenReturn(new PageImpl<>(List.of(
+				new TotalCategoriaResponse("Casa", new BigDecimal("10.50"), new BigDecimal("20.75")))));
+		when(repository.totalizarPorMetodoPagamento(request.inicio(), request.fim(), todos)).thenReturn(new PageImpl<>(List.of(
 				new TotalMetodoPagamentoResponse(metodoPagamentoId, InstituicaoFinanceiraResponse.from(InstituicoesTeste.caixa()),
-						TipoMetodoPagamento.PIX, "Pix Caixa", new BigDecimal("10.50"), new BigDecimal("20.75"))
-		), pageable, 3);
-		when(repository.totalizarPorCategoria(request.inicio(), request.fim(), pageable)).thenReturn(categorias);
-		when(repository.totalizarPorMetodoPagamento(request.inicio(), request.fim(), pageable)).thenReturn(metodos);
+						TipoMetodoPagamento.PIX, "Pix Caixa", new BigDecimal("10.50"), new BigDecimal("20.75")))));
+		when(planejadosPrevistos.listar(request.inicio(), request.fim())).thenReturn(List.of(
+				new PlanejadoPrevisto(pix, "Casa", "Internet", new BigDecimal("100")),
+				new PlanejadoPrevisto(nubank, "Lazer", "Patins", new BigDecimal("30"))));
 
-		assertSame(categorias, service.totalizarPorCategoria(request, pageable));
-		assertSame(metodos, service.totalizarPorMetodoPagamento(request, pageable));
+		final var categorias = service.totalizarPorCategoria(request, PageRequest.of(0, 1, sort));
+		final var metodos = service.totalizarPorMetodoPagamento(request, PageRequest.of(1, 1, sort));
 
-		verify(repository).totalizarPorCategoria(request.inicio(), request.fim(), pageable);
-		verify(repository).totalizarPorMetodoPagamento(request.inicio(), request.fim(), pageable);
+		assertEquals(List.of(new TotalCategoriaResponse("Casa", new BigDecimal("10.50"), new BigDecimal("120.75"))),
+				categorias.getContent());
+		assertEquals(2, categorias.getTotalElements());
+		assertEquals(List.of(new TotalMetodoPagamentoResponse(nubank.getId(),
+				InstituicaoFinanceiraResponse.from(InstituicoesTeste.caixa()), TipoMetodoPagamento.PIX, "Pix Nubank",
+				BigDecimal.ZERO, new BigDecimal("30"))), metodos.getContent());
+		assertEquals(2, metodos.getTotalElements());
 		verifyNoInteractions(faturaService);
+	}
+
+	@Test
+	void totalFiltradoSoSomaOsRecorrentesQueOFiltroAbrange() {
+		final var filtros = new FiltrarTotaisUrlParams(LocalDate.of(2026, 12, 1), LocalDate.of(2026, 12, 31),
+				List.of(metodoPagamentoId), null, "patins");
+		final var filtro = FiltroGastos.de(filtros.inicio(), filtros.fim(), List.of(metodoPagamentoId), null, null)
+				.comNome("patins");
+		final var pix = metodo(metodoPagamentoId, "Pix Caixa");
+		when(repository.totalizar(filtro)).thenReturn(new TotalGastosResponse(new BigDecimal("60"), new BigDecimal("90")));
+		when(planejadosPrevistos.listar(filtros.inicio(), filtros.fim())).thenReturn(List.of(
+				new PlanejadoPrevisto(pix, "Lazer", "Pátins de quarta", new BigDecimal("30")),
+				new PlanejadoPrevisto(pix, "Casa", "Internet", new BigDecimal("100")),
+				new PlanejadoPrevisto(metodo(UUID.randomUUID(), "Pix Nubank"), "Lazer", "Patins", new BigDecimal("60"))));
+
+		assertEquals(new TotalGastosResponse(new BigDecimal("60"), new BigDecimal("120")), service.totalizar(filtros));
+	}
+
+	private static MetodoPagamento metodo(UUID id, String nome) {
+		final var metodo = MetodoPagamento.criar(TipoMetodoPagamento.PIX, null, null);
+		metodo.setId(id);
+		metodo.setNome(nome);
+		metodo.setInstituicaoFinanceira(InstituicoesTeste.caixa());
+
+		return metodo;
 	}
 }
