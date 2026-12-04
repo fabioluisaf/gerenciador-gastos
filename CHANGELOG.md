@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.8.0
+- Os totais do mês (por categoria, por método e o filtrado) somam no planejado os recorrentes pendentes, pela data de referência (no crédito, o vencimento da fatura).
+- Faturas do crédito com recorrente pendente são criadas do início do ano atual até o fim do ano seguinte: ao salvar o recorrente e por um agendamento (30 s depois de subir e a cada 6 h). Sem migração.
+
 ## 2.7.2
 - Spring Boot atualizado de 4.1.2 para 4.1.3 (correções de bugs e de segurança). Sem mudança na API nem no banco.
 
