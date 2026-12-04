@@ -60,7 +60,7 @@ class GastoServiceTest {
 		final var data = LocalDate.of(2026, 11, 11);
 		final var fatura = new Fatura();
 		when(metodoPagamentoService.buscarEntidadePorId(metodoId)).thenReturn(credito);
-		when(faturaService.sugerirPeriodo(credito, data)).thenReturn(periodo);
+		when(faturaService.sugerirPeriodo(credito, data)).thenReturn(Optional.of(periodo));
 		when(faturaService.resolverPeriodo(any(), any(), any())).thenCallRealMethod();
 		when(faturaService.obterOuCriar(metodoId, periodo)).thenReturn(fatura);
 		when(repository.save(any(Gasto.class))).thenAnswer(invocacao -> invocacao.getArgument(0));

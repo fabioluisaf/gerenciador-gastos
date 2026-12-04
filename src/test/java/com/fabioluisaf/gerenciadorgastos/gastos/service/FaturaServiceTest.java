@@ -1,7 +1,6 @@
 package com.fabioluisaf.gerenciadorgastos.gastos.service;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
@@ -83,16 +82,16 @@ class FaturaServiceTest {
 		final var service = new FaturaService(mock(FaturaRepository.class), mock(MetodoPagamentoService.class));
 		final var credito = new Credito(31, 7);
 
-		assertEquals(YearMonth.of(2026, 2), service.sugerirPeriodo(credito, LocalDate.of(2026, 2, 27)));
-		assertEquals(YearMonth.of(2026, 3), service.sugerirPeriodo(credito, LocalDate.of(2026, 2, 28)));
+		assertEquals(Optional.of(YearMonth.of(2026, 2)), service.sugerirPeriodo(credito, LocalDate.of(2026, 2, 27)));
+		assertEquals(Optional.of(YearMonth.of(2026, 3)), service.sugerirPeriodo(credito, LocalDate.of(2026, 2, 28)));
 		credito.atualizarDiaFechamento(10);
-		assertEquals(YearMonth.of(2026, 12), service.sugerirPeriodo(credito, LocalDate.of(2026, 12, 8)));
+		assertEquals(Optional.of(YearMonth.of(2026, 12)), service.sugerirPeriodo(credito, LocalDate.of(2026, 12, 8)));
 		credito.atualizarDiaVencimento(25);
-		assertEquals(YearMonth.of(2026, 12), service.sugerirPeriodo(credito, LocalDate.of(2026, 12, 8)));
-		assertEquals(YearMonth.of(2027, 1), service.sugerirPeriodo(credito, LocalDate.of(2026, 12, 10)));
-		assertEquals(YearMonth.of(2027, 1), service.sugerirPeriodo(credito, LocalDate.of(2026, 12, 11)));
-		assertNull(service.sugerirPeriodo(credito, null));
-		assertNull(service.sugerirPeriodo(MetodoPagamento.criar(TipoMetodoPagamento.PIX, null, null),
+		assertEquals(Optional.of(YearMonth.of(2026, 12)), service.sugerirPeriodo(credito, LocalDate.of(2026, 12, 8)));
+		assertEquals(Optional.of(YearMonth.of(2027, 1)), service.sugerirPeriodo(credito, LocalDate.of(2026, 12, 10)));
+		assertEquals(Optional.of(YearMonth.of(2027, 1)), service.sugerirPeriodo(credito, LocalDate.of(2026, 12, 11)));
+		assertEquals(Optional.empty(), service.sugerirPeriodo(credito, null));
+		assertEquals(Optional.empty(), service.sugerirPeriodo(MetodoPagamento.criar(TipoMetodoPagamento.PIX, null, null),
 				LocalDate.of(2026, 2, 27)));
 	}
 

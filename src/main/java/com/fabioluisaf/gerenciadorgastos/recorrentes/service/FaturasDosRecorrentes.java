@@ -44,6 +44,6 @@ public class FaturasDosRecorrentes {
 	private PeriodoDoCartao periodoDaFatura(OcorrenciaPendente pendente) {
 		final var metodo = pendente.recorrente().getMetodoPagamento();
 
-		return new PeriodoDoCartao(metodo.getId(), faturaService.sugerirPeriodo(metodo, pendente.data()));
+		return new PeriodoDoCartao(metodo.getId(), faturaService.sugerirPeriodo(metodo, pendente.data()).orElseThrow());
 	}
 }

@@ -2,6 +2,7 @@ package com.fabioluisaf.gerenciadorgastos.shared.exception;
 
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Optional;
 import java.util.regex.Pattern;
 
 import org.hibernate.query.sqm.PathElementException;
@@ -92,11 +93,11 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 		HttpStatusCode status, WebRequest request
 	) {
 		final var erroData = buscarErroFormatoData(excecao);
-		if (erroData == null) {
+		if (erroData.isEmpty()) {
 			return super.handleHttpMessageNotReadable(excecao, headers, status, request);
 		}
 
-		final var caminho = erroData.getPath();
+		final var caminho = erroData.get().getPath();
 		final var campo = caminho.isEmpty() ? null : caminho.get(caminho.size() - 1).getPropertyName();
 
 		return responderErroValidacao(
@@ -175,13 +176,13 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 		return false;
 	}
 
-	private MismatchedInputException buscarErroFormatoData(Throwable excecao) {
+	private Optional<MismatchedInputException> buscarErroFormatoData(Throwable excecao) {
 		for (Throwable causa = excecao; causa != null; causa = causa.getCause()) {
 			if (causa instanceof MismatchedInputException erro && LocalDate.class.equals(erro.getTargetType())) {
-				return erro;
+				return Optional.of(erro);
 			}
 		}
 
-		return null;
+		return Optional.empty();
 	}
 }

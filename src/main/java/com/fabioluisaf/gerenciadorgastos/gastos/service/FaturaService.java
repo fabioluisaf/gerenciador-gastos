@@ -2,6 +2,7 @@ package com.fabioluisaf.gerenciadorgastos.gastos.service;
 
 import java.time.LocalDate;
 import java.time.YearMonth;
+import java.util.Optional;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
@@ -64,12 +65,12 @@ public class FaturaService {
 		return criar(metodo, diaNoPeriodo(periodo, metodo.getDiaFechamento()));
 	}
 
-	public YearMonth sugerirPeriodo(MetodoPagamento metodo, LocalDate dataCompra) {
+	public Optional<YearMonth> sugerirPeriodo(MetodoPagamento metodo, LocalDate dataCompra) {
 		if (metodo.getTipo() != TipoMetodoPagamento.CREDITO || dataCompra == null) {
-			return null;
+			return Optional.empty();
 		}
 
-		return periodoDaCompra(metodo, dataCompra);
+		return Optional.of(periodoDaCompra(metodo, dataCompra));
 	}
 
 	public VencimentosPrevistos calcularVencimentos() {
@@ -93,13 +94,12 @@ public class FaturaService {
 	}
 
 	public YearMonth resolverPeriodo(MetodoPagamento metodo, LocalDate dataCompra, YearMonth periodoSelecionado) {
-		final var periodo = periodoSelecionado != null ? periodoSelecionado : sugerirPeriodo(metodo, dataCompra);
-
-		if (periodo == null) {
-			throw new PagamentoInvalidoException("FATURA_OBRIGATORIA_SEM_DATA_DA_COMPRA");
+		if (periodoSelecionado != null) {
+			return periodoSelecionado;
 		}
 
-		return periodo;
+		return sugerirPeriodo(metodo, dataCompra)
+				.orElseThrow(() -> new PagamentoInvalidoException("FATURA_OBRIGATORIA_SEM_DATA_DA_COMPRA"));
 	}
 
 	private Fatura criar(MetodoPagamento metodo, LocalDate dataFechamento) {

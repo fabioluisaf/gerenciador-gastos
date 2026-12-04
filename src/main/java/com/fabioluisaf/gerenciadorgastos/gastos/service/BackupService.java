@@ -13,6 +13,7 @@ import java.util.ArrayList;
 import java.util.Base64;
 import java.util.List;
 import java.util.Locale;
+import java.util.Optional;
 import java.util.UUID;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
@@ -50,12 +51,12 @@ public class BackupService {
 			try {
 				for (final var tabela : tabelas(conexao)) {
 					final var filtro = filtro(conexao, tabela);
-					if (filtro == null) {
+					if (filtro.isEmpty()) {
 						continue;
 					}
 					zip.putNextEntry(new ZipEntry(tabela.toLowerCase(Locale.ROOT) + ".csv"));
 					final var escritor = new OutputStreamWriter(zip, StandardCharsets.UTF_8);
-					escreverCsv(conexao, tabela, filtro, donoId, escritor);
+					escreverCsv(conexao, tabela, filtro.get(), donoId, escritor);
 					escritor.flush();
 					zip.closeEntry();
 				}
@@ -80,19 +81,19 @@ public class BackupService {
 		return tabelas;
 	}
 
-	private static String filtro(Connection conexao, String tabela) throws SQLException {
+	private static Optional<String> filtro(Connection conexao, String tabela) throws SQLException {
 		if (TABELA_ITENS_GRUPOS.equalsIgnoreCase(tabela)) {
-			return FILTRO_ITENS_GRUPOS;
+			return Optional.of(FILTRO_ITENS_GRUPOS);
 		}
 		try (final var colunas = conexao.getMetaData()
 				.getColumns(conexao.getCatalog(), conexao.getSchema(), tabela, "%")) {
 			while (colunas.next()) {
 				if (COLUNA_DONO.equalsIgnoreCase(colunas.getString("COLUMN_NAME"))) {
-					return FILTRO_DONO;
+					return Optional.of(FILTRO_DONO);
 				}
 			}
 		}
-		return null;
+		return Optional.empty();
 	}
 
 	private static void escreverCsv(Connection conexao, String tabela, String filtro, UUID donoId, Writer escritor)
