@@ -103,10 +103,7 @@ public class FaturaService {
 	}
 
 	private Fatura criar(MetodoPagamento metodo, LocalDate dataFechamento) {
-		final var fatura = new Fatura();
-		fatura.setMetodoPagamento(metodo);
-		fatura.setDataFechamento(dataFechamento);
-		fatura.setDataVencimento(dataVencimento(dataFechamento, metodo.getDiaVencimento()));
+		final var fatura = new Fatura(metodo, dataFechamento, dataVencimento(dataFechamento, metodo.getDiaVencimento()));
 
 		return faturaRepository.save(fatura);
 	}

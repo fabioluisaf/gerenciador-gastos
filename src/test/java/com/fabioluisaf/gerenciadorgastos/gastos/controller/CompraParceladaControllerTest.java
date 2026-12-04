@@ -78,10 +78,8 @@ class CompraParceladaControllerTest {
 			parcela.setValor(new BigDecimal("50.00"));
 			parcela.setCategoria("Casa");
 			parcela.setMetodoPagamento(metodoPagamento);
-			final var fatura = new Fatura();
+			final var fatura = new Fatura(metodoPagamento, LocalDate.of(2026, numero + 1, 10), null);
 			fatura.setId(UUID.randomUUID());
-			fatura.setMetodoPagamento(metodoPagamento);
-			fatura.setDataFechamento(LocalDate.of(2026, numero + 1, 10));
 			parcela.setFatura(fatura);
 			parcela.setDescricao("Descricao");
 			parcela.setRealizado(true);

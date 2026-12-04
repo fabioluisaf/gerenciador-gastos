@@ -19,12 +19,10 @@ import jakarta.persistence.PrePersist;
 import jakarta.persistence.Table;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
-import lombok.Setter;
 
 @Entity
 @Table(name = "faturas")
 @Getter
-@Setter
 @NoArgsConstructor
 public class Fatura extends EntidadeDaConta {
 
@@ -44,6 +42,12 @@ public class Fatura extends EntidadeDaConta {
 
 	@OneToMany(mappedBy = "fatura")
 	private List<Gasto> gastos = new ArrayList<>();
+
+	public Fatura(MetodoPagamento metodoPagamento, LocalDate dataFechamento, LocalDate dataVencimento) {
+		this.metodoPagamento = metodoPagamento;
+		this.dataFechamento = dataFechamento;
+		this.dataVencimento = dataVencimento;
+	}
 
 	@PrePersist
 	void definirTipoMetodoPagamento() {

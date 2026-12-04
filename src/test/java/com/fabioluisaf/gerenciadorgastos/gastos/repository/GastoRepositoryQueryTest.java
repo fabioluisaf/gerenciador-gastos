@@ -416,10 +416,7 @@ class GastoRepositoryQueryTest {
 	}
 
 	private Fatura criarFatura(MetodoPagamento metodo, LocalDate vencimento) {
-		final var fatura = new Fatura();
-		fatura.setMetodoPagamento(metodo);
-		fatura.setDataFechamento(vencimento.minusDays(7));
-		fatura.setDataVencimento(vencimento);
+		final var fatura = new Fatura(metodo, vencimento.minusDays(7), vencimento);
 		return fatura;
 	}
 
