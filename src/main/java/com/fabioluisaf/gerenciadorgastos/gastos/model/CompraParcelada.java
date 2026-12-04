@@ -13,15 +13,12 @@ import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
-import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
-import lombok.Setter;
 
 @Entity
 @Table(name = "compras_parceladas")
 @Getter
-@Setter
 @NoArgsConstructor
 public class CompraParcelada extends EntidadeDaConta {
 
@@ -29,9 +26,16 @@ public class CompraParcelada extends EntidadeDaConta {
 	private BigDecimal valorTotal;
 
 	@Formula("(select count(*) from gastos g where g.compra_parcelada_id = id)")
-	@Setter(AccessLevel.NONE)
 	private Long quantidadeParcelas;
 
 	@OneToMany(mappedBy = "compraParcelada", cascade = CascadeType.ALL, orphanRemoval = true)
 	private List<Gasto> parcelas = new ArrayList<>();
+
+	public CompraParcelada(BigDecimal valorTotal) {
+		this.valorTotal = valorTotal;
+	}
+
+	public void alterarValorTotal(BigDecimal valorTotal) {
+		this.valorTotal = valorTotal;
+	}
 }

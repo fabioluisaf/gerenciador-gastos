@@ -263,8 +263,7 @@ class GastoRepositoryQueryTest {
 			credito.setNome("Cartao");
 			credito.setInstituicaoFinanceira(nubank);
 			session.persist(credito);
-			final var compra = new CompraParcelada();
-			compra.setValorTotal(BigDecimal.valueOf(300));
+			final var compra = new CompraParcelada(BigDecimal.valueOf(300));
 			session.persist(compra);
 			final var faturas = new ArrayList<Fatura>();
 			for (int numero = 1; numero <= 3; numero++) {

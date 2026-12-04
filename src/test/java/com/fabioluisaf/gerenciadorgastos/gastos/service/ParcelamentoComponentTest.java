@@ -7,7 +7,6 @@ import static org.mockito.Mockito.when;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.YearMonth;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
@@ -40,7 +39,7 @@ class ParcelamentoComponentTest {
 		segunda.setValor(BigDecimal.ONE);
 		final var parcelas = List.of(primeira, segunda);
 		final var compra = new CompraParcelada();
-		compra.setParcelas(new ArrayList<>(parcelas));
+		compra.getParcelas().addAll(parcelas);
 		final var component = new ParcelamentoComponent(faturaService);
 		final var faturas = component.obterFaturas(metodo, YearMonth.of(2024, 1), 2);
 

@@ -71,7 +71,7 @@ public class CompraParceladaService {
 			parcelas.clear();
 			compraParceladaRepository.flush();
 
-			compra.setValorTotal(request.valorTotal());
+			compra.alterarValorTotal(request.valorTotal());
 			parcelamentoComponent.gerarParcelas(compra, request.quantidadeParcelas());
 		} else if (request.valoresParcelas() == null) {
 			parcelamentoComponent.recalcularValores(compra);

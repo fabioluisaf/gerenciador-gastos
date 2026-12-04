@@ -66,9 +66,8 @@ class CompraParceladaControllerTest {
 		metodoPagamento.setId(metodoPagamentoId);
 		metodoPagamento.setInstituicaoFinanceira(InstituicoesTeste.nubank());
 		metodoPagamento.setNome("Cartao Nubank");
-		compra = new CompraParcelada();
+		compra = new CompraParcelada(new BigDecimal("100.00"));
 		compra.setId(id);
-		compra.setValorTotal(new BigDecimal("100.00"));
 		for (int numero = 2; numero >= 1; numero--) {
 			final var parcela = new Gasto();
 			parcela.setId(UUID.randomUUID());

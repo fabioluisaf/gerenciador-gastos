@@ -66,9 +66,6 @@ public record CriarCompraParceladaBody(
 	}
 
 	public CompraParcelada toEntity() {
-		final var compra = new CompraParcelada();
-		compra.setValorTotal(valorTotal);
-
-		return compra;
+		return new CompraParcelada(valorTotal);
 	}
 }
