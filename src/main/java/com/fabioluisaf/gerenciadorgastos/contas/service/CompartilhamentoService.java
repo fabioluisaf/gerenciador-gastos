@@ -55,7 +55,7 @@ public class CompartilhamentoService {
 			throw new CompartilhamentoInvalidoException("PERMISSAO_INVALIDA");
 		}
 		final var convidado = usuarioRepository.findById(convidadoId)
-				.orElseThrow(() -> new EntityNotFoundException("Usuário não encontrado"));
+				.orElseThrow(EntityNotFoundException::new);
 		final var chave = new Compartilhamento.Chave(donoId, convidadoId);
 
 		return repository.findById(chave)

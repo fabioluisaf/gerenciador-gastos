@@ -37,7 +37,7 @@ public class InstituicaoFinanceiraService {
 
 	public InstituicaoFinanceira buscarPorId(UUID id) {
 		return instituicaoFinanceiraRepository.findById(id)
-				.orElseThrow(() -> new EntityNotFoundException("Instituição financeira não encontrada: " + id));
+				.orElseThrow(EntityNotFoundException::new);
 	}
 
 	@Transactional

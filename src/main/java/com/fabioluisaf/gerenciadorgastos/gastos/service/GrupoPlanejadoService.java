@@ -32,7 +32,7 @@ public class GrupoPlanejadoService {
 
 	public GrupoPlanejado buscarPorId(UUID id) {
 		return grupoPlanejadoRepository.findById(id)
-				.orElseThrow(() -> new EntityNotFoundException("Grupo planejado não encontrado: " + id));
+				.orElseThrow(EntityNotFoundException::new);
 	}
 
 	@Transactional

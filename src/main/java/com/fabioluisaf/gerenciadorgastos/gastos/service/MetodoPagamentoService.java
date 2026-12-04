@@ -82,13 +82,13 @@ public class MetodoPagamentoService {
 
 	public MetodoPagamento buscarEntidadePorId(UUID id) {
 		return metodoPagamentoRepository.findById(id)
-				.orElseThrow(() -> new EntityNotFoundException("Método de pagamento não encontrado: " + id));
+				.orElseThrow(EntityNotFoundException::new);
 	}
 
 	@Transactional
 	public void bloquearParaCriacaoFatura(UUID id) {
 		metodoPagamentoRepository.findByIdForUpdate(id)
-				.orElseThrow(() -> new EntityNotFoundException("Método de pagamento não encontrado: " + id));
+				.orElseThrow(EntityNotFoundException::new);
 	}
 
 	public Credito buscarCreditoPorId(UUID id, String codigoErro) {

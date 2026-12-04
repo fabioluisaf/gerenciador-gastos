@@ -61,7 +61,7 @@ public class InstituicaoFinanceiraController {
 	public ResponseEntity<byte[]> buscarIcone(@PathVariable UUID id, WebRequest request) {
 		final var instituicao = service.buscarPorId(id);
 		if (!instituicao.possuiIcone()) {
-			throw new EntityNotFoundException("Instituição financeira sem ícone: " + id);
+			throw new EntityNotFoundException();
 		}
 
 		final var etag = calcularEtag(instituicao.getIcone());

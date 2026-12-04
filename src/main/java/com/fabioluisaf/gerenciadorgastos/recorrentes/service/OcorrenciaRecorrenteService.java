@@ -51,7 +51,7 @@ public class OcorrenciaRecorrenteService {
 	public void desfazerPulo(UUID recorrenteId, LocalDate data) {
 		final var recorrente = bloquear(recorrenteId);
 		final var ocorrencia = ocorrenciaRepository.findByRecorrenteIdAndData(recorrenteId, data)
-				.orElseThrow(() -> new EntityNotFoundException("Data não resolvida: " + data));
+				.orElseThrow(EntityNotFoundException::new);
 		if (!ocorrencia.isPulada()) {
 			throw new OcorrenciaResolvidaException("OCORRENCIA_JA_LANCADA");
 		}
@@ -129,6 +129,6 @@ public class OcorrenciaRecorrenteService {
 
 	private GastoRecorrente bloquear(UUID id) {
 		return recorrenteRepository.buscarBloqueando(id)
-				.orElseThrow(() -> new EntityNotFoundException("Gasto recorrente não encontrado: " + id));
+				.orElseThrow(EntityNotFoundException::new);
 	}
 }

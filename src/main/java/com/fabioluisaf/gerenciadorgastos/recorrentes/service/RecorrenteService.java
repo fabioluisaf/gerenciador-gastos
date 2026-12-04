@@ -117,7 +117,7 @@ public class RecorrenteService {
 	@Transactional
 	public GastoRecorrente atualizar(UUID id, SalvarRecorrenteBody request) {
 		final var hoje = LocalDate.now(relogio);
-		final var recorrente = recorrenteRepository.buscarBloqueando(id).orElseThrow(() -> naoEncontrado(id));
+		final var recorrente = recorrenteRepository.buscarBloqueando(id).orElseThrow(EntityNotFoundException::new);
 
 		if (!recorrente.getAgenda().equals(request.agenda())) {
 			if (request.inicio().isBefore(hoje)) {
@@ -168,10 +168,6 @@ public class RecorrenteService {
 	}
 
 	private GastoRecorrente buscarPorId(UUID id) {
-		return recorrenteRepository.findById(id).orElseThrow(() -> naoEncontrado(id));
-	}
-
-	private static EntityNotFoundException naoEncontrado(UUID id) {
-		return new EntityNotFoundException("Gasto recorrente não encontrado: " + id);
+		return recorrenteRepository.findById(id).orElseThrow(EntityNotFoundException::new);
 	}
 }

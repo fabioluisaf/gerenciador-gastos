@@ -43,7 +43,7 @@ public class GastoService {
 	public Gasto buscarPorId(UUID id) {
 		return gastoRepository
 				.findById(id)
-				.orElseThrow(() -> new EntityNotFoundException("Gasto não encontrado: " + id));
+				.orElseThrow(EntityNotFoundException::new);
 	}
 
 	@Transactional

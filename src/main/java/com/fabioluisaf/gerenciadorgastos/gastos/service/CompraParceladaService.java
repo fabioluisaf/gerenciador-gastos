@@ -97,6 +97,6 @@ public class CompraParceladaService {
 	public CompraParcelada buscarPorId(UUID id) {
 		return compraParceladaRepository
 			.findById(id)
-			.orElseThrow(() -> new EntityNotFoundException("Compra parcelada não encontrada: " + id));
+			.orElseThrow(EntityNotFoundException::new);
 	}
 }
