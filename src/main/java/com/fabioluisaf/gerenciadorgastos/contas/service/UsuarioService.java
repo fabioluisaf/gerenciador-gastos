@@ -4,6 +4,7 @@ import java.time.Clock;
 import java.time.Instant;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.UUID;
 
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
@@ -33,6 +34,10 @@ public class UsuarioService {
 		} catch (DataIntegrityViolationException _) {
 			return repository.findByProvedorAndSujeito(identidade.provedor(), identidade.sujeito()).orElseThrow();
 		}
+	}
+
+	public Usuario buscarPorId(UUID id) {
+		return repository.findById(id).orElseThrow();
 	}
 
 	private Usuario buscarOuCriar(IdentidadeExterna identidade) {

@@ -10,8 +10,8 @@ import com.fabioluisaf.gerenciadorgastos.contas.acesso.ContextoConta;
 import com.fabioluisaf.gerenciadorgastos.contas.dto.ContaResponse;
 import com.fabioluisaf.gerenciadorgastos.contas.dto.UsuarioAtualResponse;
 import com.fabioluisaf.gerenciadorgastos.contas.model.Permissao;
-import com.fabioluisaf.gerenciadorgastos.contas.repository.UsuarioRepository;
 import com.fabioluisaf.gerenciadorgastos.contas.service.CompartilhamentoService;
+import com.fabioluisaf.gerenciadorgastos.contas.service.UsuarioService;
 import com.fabioluisaf.gerenciadorgastos.shared.dto.ApiResponse;
 import com.fabioluisaf.gerenciadorgastos.shared.presentation.ApiResponsePresenter;
 
@@ -23,13 +23,13 @@ import lombok.RequiredArgsConstructor;
 public class UsuarioController {
 
 	private final ContextoConta contexto;
-	private final UsuarioRepository usuarioRepository;
+	private final UsuarioService usuarioService;
 	private final CompartilhamentoService compartilhamentoService;
 	private final ApiResponsePresenter presenter;
 
 	@GetMapping
 	public ApiResponse<UsuarioAtualResponse> buscar() {
-		final var usuario = usuarioRepository.findById(contexto.exigir().usuarioId()).orElseThrow();
+		final var usuario = usuarioService.buscarPorId(contexto.exigir().usuarioId());
 		final var contas = new ArrayList<ContaResponse>();
 
 		contas.add(new ContaResponse(usuario.getId(), usuario.getNome(), Permissao.DONO));
