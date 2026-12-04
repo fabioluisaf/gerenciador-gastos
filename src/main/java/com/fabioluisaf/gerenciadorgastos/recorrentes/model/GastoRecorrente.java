@@ -22,12 +22,10 @@ import jakarta.persistence.Table;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
-import lombok.Setter;
 
 @Entity
 @Table(name = "gastos_recorrentes")
 @Getter
-@Setter
 @NoArgsConstructor
 public class GastoRecorrente extends EntidadeDaConta {
 
@@ -55,36 +53,41 @@ public class GastoRecorrente extends EntidadeDaConta {
 
 	@Enumerated(EnumType.STRING)
 	@Column(nullable = false, length = 20)
-	@Setter(AccessLevel.NONE)
 	private Frequencia frequencia;
 
 	@Column(nullable = false)
-	@Setter(AccessLevel.NONE)
 	private int intervalo;
 
 	@Convert(converter = DiasSemanaConverter.class)
 	@Column(name = "dias_semana", length = 60)
 	@Getter(AccessLevel.NONE)
-	@Setter(AccessLevel.NONE)
 	private List<DiaSemana> diasSemana = List.of();
 
 	@Column(nullable = false)
-	@Setter(AccessLevel.NONE)
 	private LocalDate inicio;
 
 	@Column
 	private LocalDate fim;
 
 	@Column(name = "acompanhar_desde", nullable = false)
-	@Setter(AccessLevel.NONE)
 	private LocalDate acompanharDesde;
 
 	@Column(name = "automatico_desde")
-	@Setter(AccessLevel.NONE)
 	private LocalDate automaticoDesde;
 
 	public Agenda getAgenda() {
 		return new Agenda(frequencia, intervalo, diasSemana, inicio);
+	}
+
+	public void alterar(DadosRecorrente dados) {
+		nome = dados.nome();
+		valor = dados.valor();
+		valorEstimado = dados.valorEstimado();
+		categoria = dados.categoria();
+		descricao = dados.descricao();
+		grupoPlanejamento = dados.grupoPlanejamento();
+		fim = dados.fim();
+		metodoPagamento = dados.metodoPagamento();
 	}
 
 	public void definirAgenda(Agenda agenda, LocalDate acompanharDesde) {

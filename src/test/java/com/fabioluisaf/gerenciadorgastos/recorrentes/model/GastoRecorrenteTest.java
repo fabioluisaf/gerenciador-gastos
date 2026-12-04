@@ -30,6 +30,10 @@ class GastoRecorrenteTest {
 		return recorrente;
 	}
 
+	private static DadosRecorrente dados(LocalDate fim, boolean valorEstimado) {
+		return new DadosRecorrente(null, null, valorEstimado, null, null, null, fim, null);
+	}
+
 	@Test
 	void mensalNoDia31UsaOUltimoDiaDosMesesCurtosSemPerderODia31() {
 		final var recorrente = recorrente(Frequencia.MENSAL, 1, "2027-01-31");
@@ -92,7 +96,7 @@ class GastoRecorrenteTest {
 		final var recorrente = new GastoRecorrente();
 		recorrente.definirAgenda(
 				new Agenda(Frequencia.MENSAL, 1, List.of(), dia("2026-01-05")), dia("2026-11-30"));
-		recorrente.setFim(dia("2027-01-05"));
+		recorrente.alterar(dados(dia("2027-01-05"), false));
 
 		assertEquals(dias("2026-12-05", "2027-01-05"), recorrente.datasEntre(dia("2026-01-01"), dia("2027-12-31")));
 		assertTrue(recorrente.aconteceEm(dia("2026-12-05")));
@@ -103,7 +107,7 @@ class GastoRecorrenteTest {
 	@Test
 	void proximaDataIgnoraAsResolvidasEAcabaNoFim() {
 		final var recorrente = recorrente(Frequencia.MENSAL, 1, "2026-12-05");
-		recorrente.setFim(dia("2027-01-31"));
+		recorrente.alterar(dados(dia("2027-01-31"), false));
 
 		assertEquals(Optional.of(dia("2027-01-05")),
 				recorrente.proximaData(dia("2026-12-05"), Set.of(dia("2026-12-05"))));
@@ -119,7 +123,7 @@ class GastoRecorrenteTest {
 		recorrente.definirLancamentoAutomatico(true, dia("2026-12-20"));
 		assertEquals(dia("2026-12-01"), recorrente.getAutomaticoDesde());
 
-		recorrente.setValorEstimado(true);
+		recorrente.alterar(dados(null, true));
 		recorrente.definirLancamentoAutomatico(true, dia("2026-12-21"));
 		assertFalse(recorrente.isLancamentoAutomatico());
 	}

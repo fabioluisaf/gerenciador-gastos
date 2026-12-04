@@ -19,6 +19,7 @@ import com.fabioluisaf.gerenciadorgastos.recorrentes.dto.CriarRecorrentesBody;
 import com.fabioluisaf.gerenciadorgastos.recorrentes.dto.RecorrenteResponse;
 import com.fabioluisaf.gerenciadorgastos.recorrentes.dto.SalvarRecorrenteBody;
 import com.fabioluisaf.gerenciadorgastos.recorrentes.exception.RecorrenteInvalidoException;
+import com.fabioluisaf.gerenciadorgastos.recorrentes.model.DadosRecorrente;
 import com.fabioluisaf.gerenciadorgastos.recorrentes.model.GastoRecorrente;
 import com.fabioluisaf.gerenciadorgastos.recorrentes.model.OcorrenciaRecorrente;
 import com.fabioluisaf.gerenciadorgastos.recorrentes.model.SituacaoRecorrente;
@@ -146,14 +147,16 @@ public class RecorrenteService {
 	}
 
 	private GastoRecorrente salvar(GastoRecorrente recorrente, SalvarRecorrenteBody request, LocalDate hoje) {
-		recorrente.setNome(request.nome().strip());
-		recorrente.setValor(request.valor());
-		recorrente.setValorEstimado(request.valorEstimado());
-		recorrente.setCategoria(request.categoria().strip());
-		recorrente.setDescricao(request.descricao());
-		recorrente.setGrupoPlanejamento(Textos.semVazio(request.grupoPlanejamento()));
-		recorrente.setFim(request.fim());
-		recorrente.setMetodoPagamento(metodoPagamentoService.buscarEntidadePorId(request.metodoPagamentoId()));
+		recorrente.alterar(new DadosRecorrente(
+				request.nome().strip(),
+				request.valor(),
+				request.valorEstimado(),
+				request.categoria().strip(),
+				request.descricao(),
+				Textos.semVazio(request.grupoPlanejamento()),
+				request.fim(),
+				metodoPagamentoService.buscarEntidadePorId(request.metodoPagamentoId())
+		));
 		recorrente.definirLancamentoAutomatico(request.lancamentoAutomatico(), hoje);
 
 		final var salvo = recorrenteRepository.saveAndFlush(recorrente);
