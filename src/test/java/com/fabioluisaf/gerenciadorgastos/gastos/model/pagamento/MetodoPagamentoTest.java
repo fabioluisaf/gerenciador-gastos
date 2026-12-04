@@ -19,6 +19,7 @@ import com.fabioluisaf.gerenciadorgastos.gastos.model.pagamento.metodos.Debito;
 import com.fabioluisaf.gerenciadorgastos.gastos.model.pagamento.metodos.Doc;
 import com.fabioluisaf.gerenciadorgastos.gastos.model.pagamento.metodos.Pix;
 import com.fabioluisaf.gerenciadorgastos.gastos.model.pagamento.metodos.Ted;
+import com.fabioluisaf.gerenciadorgastos.shared.model.IdsTeste;
 
 class MetodoPagamentoTest {
 
@@ -89,11 +90,11 @@ class MetodoPagamentoTest {
 		assertFalse(credito.equals("credito"));
 		assertNotEquals(credito, outro);
 		final var hash = credito.hashCode();
-		credito.setId(UUID.randomUUID());
+		IdsTeste.definir(credito, UUID.randomUUID());
 		assertNotEquals(credito, outro);
-		outro.setId(UUID.randomUUID());
+		IdsTeste.definir(outro, UUID.randomUUID());
 		assertNotEquals(credito, outro);
-		outro.setId(credito.getId());
+		IdsTeste.definir(outro, credito.getId());
 		assertEquals(credito, outro);
 		assertEquals(outro, credito);
 	assertEquals(hash, credito.hashCode());

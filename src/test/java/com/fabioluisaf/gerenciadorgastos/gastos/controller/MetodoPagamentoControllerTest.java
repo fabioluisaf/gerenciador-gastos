@@ -41,6 +41,7 @@ import com.fabioluisaf.gerenciadorgastos.recorrentes.repository.GastoRecorrenteR
 import com.fabioluisaf.gerenciadorgastos.shared.config.ApiProperties;
 import com.fabioluisaf.gerenciadorgastos.shared.exception.GlobalExceptionHandler;
 import com.fabioluisaf.gerenciadorgastos.shared.exception.NegocioExceptionHandler;
+import com.fabioluisaf.gerenciadorgastos.shared.model.IdsTeste;
 import com.fabioluisaf.gerenciadorgastos.shared.presentation.ApiResponsePresenter;
 
 class MetodoPagamentoControllerTest {
@@ -74,7 +75,7 @@ class MetodoPagamentoControllerTest {
 		final var id = UUID.randomUUID();
 		when(repository.save(any(MetodoPagamento.class))).thenAnswer(invocacao -> {
 			final MetodoPagamento metodo = invocacao.getArgument(0);
-			metodo.setId(id);
+			IdsTeste.definir(metodo, id);
 
 			return metodo;
 		});
@@ -104,7 +105,7 @@ class MetodoPagamentoControllerTest {
 		final var id = UUID.randomUUID();
 		when(repository.save(any(MetodoPagamento.class))).thenAnswer(invocacao -> {
 			final MetodoPagamento metodo = invocacao.getArgument(0);
-			metodo.setId(id);
+			IdsTeste.definir(metodo, id);
 
 			return metodo;
 		});

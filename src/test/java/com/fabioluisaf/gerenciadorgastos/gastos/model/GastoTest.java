@@ -7,6 +7,8 @@ import java.util.UUID;
 
 import org.junit.jupiter.api.Test;
 
+import com.fabioluisaf.gerenciadorgastos.shared.model.IdsTeste;
+
 class GastoTest {
 
 	@Test
@@ -17,12 +19,12 @@ class GastoTest {
 		assertNotEquals(primeiro, segundo);
 		assertNotEquals(null, primeiro);
 		final var hash = primeiro.hashCode();
-		primeiro.setId(id);
+		IdsTeste.definir(primeiro, id);
 		assertEquals(hash, primeiro.hashCode());
-		segundo.setId(id);
+		IdsTeste.definir(segundo, id);
 		assertEquals(primeiro, segundo);
 		assertEquals(primeiro.hashCode(), segundo.hashCode());
-		segundo.setId(UUID.randomUUID());
+		IdsTeste.definir(segundo, UUID.randomUUID());
 		assertNotEquals(primeiro, segundo);
 	}
 }

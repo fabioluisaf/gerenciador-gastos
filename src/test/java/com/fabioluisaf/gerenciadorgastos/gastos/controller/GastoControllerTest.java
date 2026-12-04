@@ -62,6 +62,7 @@ import com.fabioluisaf.gerenciadorgastos.gastos.service.GastoService;
 import com.fabioluisaf.gerenciadorgastos.shared.config.ApiProperties;
 import com.fabioluisaf.gerenciadorgastos.shared.exception.GlobalExceptionHandler;
 import com.fabioluisaf.gerenciadorgastos.shared.exception.NegocioExceptionHandler;
+import com.fabioluisaf.gerenciadorgastos.shared.model.IdsTeste;
 import com.fabioluisaf.gerenciadorgastos.shared.presentation.ApiResponsePresenter;
 import com.fabioluisaf.gerenciadorgastos.shared.serialization.DataConverter;
 import com.fabioluisaf.gerenciadorgastos.shared.serialization.PeriodoConverter;
@@ -83,13 +84,13 @@ class GastoControllerTest {
 		id = UUID.randomUUID();
 		metodoPagamentoId = UUID.randomUUID();
 		metodoPagamento = MetodoPagamento.criar(TipoMetodoPagamento.DEBITO, null, null);
-		metodoPagamento.setId(metodoPagamentoId);
+		IdsTeste.definir(metodoPagamento, metodoPagamentoId);
 		metodoPagamento.setInstituicaoFinanceira(InstituicoesTeste.caixa());
 		metodoPagamento.setNome("Debito Caixa");
 		gasto = new Gasto(new DadosGasto(
 				LocalDate.of(2026, 2, 15), "Mercado", new BigDecimal("25.50"), "Alimentacao", null, false, null
 		));
-		gasto.setId(id);
+		IdsTeste.definir(gasto, id);
 		gasto.pagarCom(metodoPagamento, null);
 		final var validator = new LocalValidatorFactoryBean();
 		validator.afterPropertiesSet();
@@ -394,7 +395,7 @@ class GastoControllerTest {
 		when(service.criar(any())).thenAnswer(invocation -> {
 			final var request = invocation.getArgument(0, CriarGastoBody.class);
 			final var entidade = request.toEntity();
-			entidade.setId(id);
+			IdsTeste.definir(entidade, id);
 			entidade.pagarCom(metodoPagamento, null);
 
 			return entidade;
@@ -433,7 +434,7 @@ class GastoControllerTest {
 		when(service.criar(any())).thenAnswer(invocation -> {
 			final var request = invocation.getArgument(0, CriarGastoBody.class);
 			final var entidade = request.toEntity();
-			entidade.setId(id);
+			IdsTeste.definir(entidade, id);
 			entidade.pagarCom(metodoPagamento, null);
 			return entidade;
 		});
@@ -468,7 +469,7 @@ class GastoControllerTest {
 		when(service.criar(any())).thenAnswer(invocation -> {
 			final var request = invocation.getArgument(0, CriarGastoBody.class);
 			final var entidade = request.toEntity();
-			entidade.setId(id);
+			IdsTeste.definir(entidade, id);
 			entidade.pagarCom(metodoPagamento, null);
 			return entidade;
 		});
@@ -511,7 +512,7 @@ class GastoControllerTest {
 					request.data(), request.nome(), request.valor(), request.categoria(),
 					request.descricao(), request.realizado(), null
 			));
-			atualizado.setId(id);
+			IdsTeste.definir(atualizado, id);
 			atualizado.pagarCom(metodoPagamento, null);
 
 			return atualizado;

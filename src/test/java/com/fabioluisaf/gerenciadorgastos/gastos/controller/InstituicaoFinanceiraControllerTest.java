@@ -36,6 +36,7 @@ import com.fabioluisaf.gerenciadorgastos.gastos.service.InstituicaoFinanceiraSer
 import com.fabioluisaf.gerenciadorgastos.shared.config.ApiProperties;
 import com.fabioluisaf.gerenciadorgastos.shared.exception.GlobalExceptionHandler;
 import com.fabioluisaf.gerenciadorgastos.shared.exception.NegocioExceptionHandler;
+import com.fabioluisaf.gerenciadorgastos.shared.model.IdsTeste;
 import com.fabioluisaf.gerenciadorgastos.shared.presentation.ApiResponsePresenter;
 
 class InstituicaoFinanceiraControllerTest {
@@ -54,7 +55,7 @@ class InstituicaoFinanceiraControllerTest {
 		when(repository.save(any(InstituicaoFinanceira.class))).thenAnswer(invocacao -> {
 			final InstituicaoFinanceira instituicao = invocacao.getArgument(0);
 			if (instituicao.getId() == null) {
-				instituicao.setId(UUID.randomUUID());
+				IdsTeste.definir(instituicao, UUID.randomUUID());
 			}
 			return instituicao;
 		});
@@ -222,7 +223,7 @@ class InstituicaoFinanceiraControllerTest {
 
 	private InstituicaoFinanceira existente(String nome, byte[] icone, String tipo) {
 		final var instituicao = new InstituicaoFinanceira(nome);
-		instituicao.setId(UUID.randomUUID());
+		IdsTeste.definir(instituicao, UUID.randomUUID());
 		instituicao.atualizarIcone(icone, tipo);
 		when(repository.findById(instituicao.getId())).thenReturn(Optional.of(instituicao));
 		return instituicao;

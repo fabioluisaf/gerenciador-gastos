@@ -44,6 +44,7 @@ import com.fabioluisaf.gerenciadorgastos.gastos.service.CompraParceladaService;
 import com.fabioluisaf.gerenciadorgastos.shared.config.ApiProperties;
 import com.fabioluisaf.gerenciadorgastos.shared.exception.GlobalExceptionHandler;
 import com.fabioluisaf.gerenciadorgastos.shared.exception.NegocioExceptionHandler;
+import com.fabioluisaf.gerenciadorgastos.shared.model.IdsTeste;
 import com.fabioluisaf.gerenciadorgastos.shared.presentation.ApiResponsePresenter;
 
 import jakarta.persistence.EntityNotFoundException;
@@ -63,16 +64,16 @@ class CompraParceladaControllerTest {
 		id = UUID.randomUUID();
 		metodoPagamentoId = UUID.randomUUID();
 		metodoPagamento = MetodoPagamento.criar(TipoMetodoPagamento.CREDITO, 10, 17);
-		metodoPagamento.setId(metodoPagamentoId);
+		IdsTeste.definir(metodoPagamento, metodoPagamentoId);
 		metodoPagamento.setInstituicaoFinanceira(InstituicoesTeste.nubank());
 		metodoPagamento.setNome("Cartao Nubank");
 		compra = new CompraParcelada(new BigDecimal("100.00"));
-		compra.setId(id);
+		IdsTeste.definir(compra, id);
 		for (int numero = 2; numero >= 1; numero--) {
 			final var parcela = Gasto.parcela(compra, numero);
-			parcela.setId(UUID.randomUUID());
+			IdsTeste.definir(parcela, UUID.randomUUID());
 			final var fatura = new Fatura(metodoPagamento, LocalDate.of(2026, numero + 1, 10), null);
-			fatura.setId(UUID.randomUUID());
+			IdsTeste.definir(fatura, UUID.randomUUID());
 			parcela.aplicarDadosDaCompra(
 					LocalDate.of(2026, numero, 1), "Compra", "Casa", metodoPagamento, fatura, "Descricao"
 			);

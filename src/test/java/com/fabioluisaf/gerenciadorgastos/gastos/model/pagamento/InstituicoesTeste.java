@@ -2,6 +2,8 @@ package com.fabioluisaf.gerenciadorgastos.gastos.model.pagamento;
 
 import java.util.UUID;
 
+import com.fabioluisaf.gerenciadorgastos.shared.model.IdsTeste;
+
 public final class InstituicoesTeste {
 
 	public static final UUID NUBANK_ID = UUID.fromString("00000000-0000-0000-0000-00000000000a");
@@ -20,7 +22,7 @@ public final class InstituicoesTeste {
 
 	private static InstituicaoFinanceira comId(UUID id, String nome) {
 		final var instituicao = new InstituicaoFinanceira(nome);
-		instituicao.setId(id);
+		IdsTeste.definir(instituicao, id);
 		return instituicao;
 	}
 }

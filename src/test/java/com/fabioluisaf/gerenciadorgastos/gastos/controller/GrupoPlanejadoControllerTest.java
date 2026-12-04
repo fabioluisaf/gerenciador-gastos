@@ -47,6 +47,7 @@ import com.fabioluisaf.gerenciadorgastos.gastos.service.GrupoPlanejadoService;
 import com.fabioluisaf.gerenciadorgastos.shared.config.ApiProperties;
 import com.fabioluisaf.gerenciadorgastos.shared.exception.GlobalExceptionHandler;
 import com.fabioluisaf.gerenciadorgastos.shared.exception.NegocioExceptionHandler;
+import com.fabioluisaf.gerenciadorgastos.shared.model.IdsTeste;
 import com.fabioluisaf.gerenciadorgastos.shared.presentation.ApiResponsePresenter;
 
 class GrupoPlanejadoControllerTest {
@@ -67,7 +68,7 @@ class GrupoPlanejadoControllerTest {
 		gastoService = mock(GastoService.class);
 		when(repository.save(any(GrupoPlanejado.class))).thenAnswer(invocacao -> {
 			final GrupoPlanejado grupo = invocacao.getArgument(0);
-			grupo.setId(id);
+			IdsTeste.definir(grupo, id);
 
 			return grupo;
 		});
@@ -84,7 +85,7 @@ class GrupoPlanejadoControllerTest {
 
 	private GrupoPlanejado grupoExistente() {
 		final var grupo = new GrupoPlanejado();
-		grupo.setId(id);
+		IdsTeste.definir(grupo, id);
 		grupo.renomear("Contas fixas");
 		grupo.substituirItens(List.of(new ItemGrupoPlanejado("Luz", new BigDecimal("120.00"), "Casa", null)));
 		when(repository.findById(id)).thenReturn(Optional.of(grupo));
@@ -162,13 +163,13 @@ class GrupoPlanejadoControllerTest {
 		grupoExistente();
 		final var metodoId = UUID.randomUUID();
 		final var metodo = MetodoPagamento.criar(TipoMetodoPagamento.CREDITO, 14, 21);
-		metodo.setId(metodoId);
+		IdsTeste.definir(metodo, metodoId);
 		metodo.setNome("Cartao");
 		metodo.setInstituicaoFinanceira(InstituicoesTeste.nubank());
 		when(gastoService.criar(any(CriarGastoBody.class))).thenAnswer(invocacao -> {
 			final CriarGastoBody body = invocacao.getArgument(0);
 			final var gasto = body.toEntity();
-			gasto.setId(UUID.randomUUID());
+			IdsTeste.definir(gasto, UUID.randomUUID());
 			gasto.pagarCom(metodo, null);
 
 			return gasto;

@@ -18,6 +18,7 @@ import com.fabioluisaf.gerenciadorgastos.gastos.model.pagamento.Fatura;
 import com.fabioluisaf.gerenciadorgastos.gastos.model.pagamento.InstituicoesTeste;
 import com.fabioluisaf.gerenciadorgastos.gastos.model.pagamento.MetodoPagamento;
 import com.fabioluisaf.gerenciadorgastos.gastos.model.pagamento.TipoMetodoPagamento;
+import com.fabioluisaf.gerenciadorgastos.shared.model.IdsTeste;
 
 class ParcelamentoComponentTest {
 
@@ -25,7 +26,7 @@ class ParcelamentoComponentTest {
 	void resolveFaturasAntesDeAssociarParcelasEAplicaCadaUmaAoMesCorrespondente() {
 		final var faturaService = mock(FaturaService.class);
 		final var metodo = MetodoPagamento.criar(TipoMetodoPagamento.CREDITO, 31, 7);
-		metodo.setId(UUID.randomUUID());
+		IdsTeste.definir(metodo, UUID.randomUUID());
 		metodo.setInstituicaoFinanceira(InstituicoesTeste.nubank());
 		final var primeiraFatura = new Fatura();
 		final var segundaFatura = new Fatura();

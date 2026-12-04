@@ -30,6 +30,7 @@ import com.fabioluisaf.gerenciadorgastos.gastos.model.pagamento.InstituicoesTest
 import com.fabioluisaf.gerenciadorgastos.gastos.model.pagamento.MetodoPagamento;
 import com.fabioluisaf.gerenciadorgastos.gastos.model.pagamento.TipoMetodoPagamento;
 import com.fabioluisaf.gerenciadorgastos.gastos.repository.GastoRepository;
+import com.fabioluisaf.gerenciadorgastos.shared.model.IdsTeste;
 
 class GastoServiceTest {
 
@@ -45,7 +46,7 @@ class GastoServiceTest {
 		metodoPagamentoService = mock(MetodoPagamentoService.class);
 		faturaService = mock(FaturaService.class);
 		metodoPagamento = MetodoPagamento.criar(TipoMetodoPagamento.PIX, null, null);
-		metodoPagamento.setId(UUID.randomUUID());
+		IdsTeste.definir(metodoPagamento, UUID.randomUUID());
 		metodoPagamento.setInstituicaoFinanceira(InstituicoesTeste.caixa());
 		metodoPagamento.setNome("Pix Caixa");
 		service = new GastoService(repository, metodoPagamentoService, faturaService);
@@ -104,7 +105,7 @@ class GastoServiceTest {
 	void buscaAtualizaEExcluiGastoExistente() {
 		final var id = UUID.randomUUID();
 		final var gasto = new Gasto();
-		gasto.setId(id);
+		IdsTeste.definir(gasto, id);
 		when(repository.findById(id)).thenReturn(Optional.of(gasto));
 		when(repository.save(gasto)).thenReturn(gasto);
 		final var request = new AtualizarGastoBody(

@@ -38,6 +38,7 @@ import com.fabioluisaf.gerenciadorgastos.gastos.model.pagamento.MetodoPagamento;
 import com.fabioluisaf.gerenciadorgastos.gastos.model.pagamento.TipoMetodoPagamento;
 import com.fabioluisaf.gerenciadorgastos.gastos.repository.FiltroGastos;
 import com.fabioluisaf.gerenciadorgastos.gastos.repository.GastoRepository;
+import com.fabioluisaf.gerenciadorgastos.shared.model.IdsTeste;
 
 class GastoConsultaServiceTest {
 
@@ -133,7 +134,7 @@ class GastoConsultaServiceTest {
 
 	private static MetodoPagamento metodo(UUID id, String nome) {
 		final var metodo = MetodoPagamento.criar(TipoMetodoPagamento.PIX, null, null);
-		metodo.setId(id);
+		IdsTeste.definir(metodo, id);
 		metodo.setNome(nome);
 		metodo.setInstituicaoFinanceira(InstituicoesTeste.caixa());
 

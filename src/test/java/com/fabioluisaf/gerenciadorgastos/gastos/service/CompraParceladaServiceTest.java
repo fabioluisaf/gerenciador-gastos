@@ -37,6 +37,7 @@ import com.fabioluisaf.gerenciadorgastos.gastos.repository.FaturaRepository;
 import com.fabioluisaf.gerenciadorgastos.gastos.repository.GastoRepository;
 import com.fabioluisaf.gerenciadorgastos.gastos.repository.MetodoPagamentoRepository;
 import com.fabioluisaf.gerenciadorgastos.recorrentes.repository.GastoRecorrenteRepository;
+import com.fabioluisaf.gerenciadorgastos.shared.model.IdsTeste;
 
 import jakarta.persistence.EntityNotFoundException;
 
@@ -60,7 +61,7 @@ class CompraParceladaServiceTest {
 		);
 		faturaRepository = mock(FaturaRepository.class);
 		metodoPagamento = MetodoPagamento.criar(TipoMetodoPagamento.CREDITO, 31, 7);
-		metodoPagamento.setId(UUID.randomUUID());
+		IdsTeste.definir(metodoPagamento, UUID.randomUUID());
 		metodoPagamento.setInstituicaoFinanceira(InstituicoesTeste.nubank());
 		metodoPagamento.setNome("Cartao Nubank");
 		when(metodoPagamentoRepository.findById(metodoPagamento.getId())).thenReturn(Optional.of(metodoPagamento));
@@ -77,8 +78,8 @@ class CompraParceladaServiceTest {
 				"Casa", metodoPagamento.getId(), null, "Original", null
 		));
 		id = UUID.randomUUID();
-		compra.setId(id);
-		compra.getParcelas().forEach(parcela -> parcela.setId(UUID.randomUUID()));
+		IdsTeste.definir(compra, id);
+		compra.getParcelas().forEach(parcela -> IdsTeste.definir(parcela, UUID.randomUUID()));
 		when(repository.findById(id)).thenReturn(Optional.of(compra));
 	}
 

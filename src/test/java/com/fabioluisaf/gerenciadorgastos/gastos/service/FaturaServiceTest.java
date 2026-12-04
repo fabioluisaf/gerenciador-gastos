@@ -31,6 +31,7 @@ import com.fabioluisaf.gerenciadorgastos.gastos.repository.FaturaRepository;
 import com.fabioluisaf.gerenciadorgastos.gastos.repository.GastoRepository;
 import com.fabioluisaf.gerenciadorgastos.gastos.repository.MetodoPagamentoRepository;
 import com.fabioluisaf.gerenciadorgastos.recorrentes.repository.GastoRecorrenteRepository;
+import com.fabioluisaf.gerenciadorgastos.shared.model.IdsTeste;
 
 class FaturaServiceTest {
 
@@ -101,7 +102,7 @@ class FaturaServiceTest {
 		final var metodoService = mock(MetodoPagamentoService.class);
 		final var service = new FaturaService(repository, metodoService);
 		final var metodo = new Credito(10, 17);
-		metodo.setId(UUID.randomUUID());
+		IdsTeste.definir(metodo, UUID.randomUUID());
 		when(metodoService.buscarCreditoPorId(metodo.getId(), "FATURA_PERMITIDA_APENAS_PARA_CREDITO"))
 				.thenReturn(metodo);
 		when(repository.findByMetodoPagamentoIdAndDataFechamentoBetween(
@@ -131,7 +132,7 @@ class FaturaServiceTest {
 		final var id = UUID.randomUUID();
 		final var periodo = YearMonth.of(2026, 11);
 		final var faturaExistente = new Fatura();
-		metodo.setId(id);
+		IdsTeste.definir(metodo, id);
 		when(metodoService.buscarCreditoPorId(id, "FATURA_PERMITIDA_APENAS_PARA_CREDITO"))
 				.thenReturn(metodo);
 		when(repository.findByMetodoPagamentoIdAndDataFechamentoBetween(

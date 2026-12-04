@@ -17,6 +17,7 @@ import com.fabioluisaf.gerenciadorgastos.gastos.model.DadosGasto;
 import com.fabioluisaf.gerenciadorgastos.gastos.model.Gasto;
 import com.fabioluisaf.gerenciadorgastos.gastos.model.pagamento.metodos.Pix;
 import com.fabioluisaf.gerenciadorgastos.recorrentes.model.Frequencia;
+import com.fabioluisaf.gerenciadorgastos.shared.model.IdsTeste;
 
 class SugestaoRecorrenteServiceTest {
 
@@ -24,7 +25,7 @@ class SugestaoRecorrenteServiceTest {
 
 	private static Gasto gasto(LocalDate data, String valor) {
 		final var metodo = new Pix();
-		metodo.setId(UUID.randomUUID());
+		IdsTeste.definir(metodo, UUID.randomUUID());
 		final var gasto = new Gasto(new DadosGasto(data, "Internet", new BigDecimal(valor), "Casa", null, false, null));
 		gasto.pagarCom(metodo, null);
 
